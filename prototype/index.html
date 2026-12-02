@@ -1,0 +1,1430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AlgoLab — Prototype</title>
+<style>
+:root{--bg:#f6f7fb;--panel:#fff;--panel2:#f0f2f7;--text:#1c2333;--muted:#5d6678;--border:#dde1ea;--accent:#4f46e5;--accent-soft:#e7e6fd;--cmp:#f59e0b;--swp:#e11d48;--ok:#16a34a;--bar:#94a3b8;--warn-bg:#fff7e6;--err-bg:#fdecef;--ok-bg:#e8f7ee;--code-bg:#0f172a;--code-text:#e2e8f0;--hl:#334155;--search:#f97316;--easy:#16a34a;--medium:#d97706;--hard:#dc2626}
+[data-theme=dark]{--bg:#0d1117;--panel:#161b22;--panel2:#1f2630;--text:#e6edf3;--muted:#9aa4b2;--border:#2d3542;--accent:#818cf8;--accent-soft:#272a4a;--bar:#64748b;--warn-bg:#2b2412;--err-bg:#3a1820;--ok-bg:#12301f;--code-bg:#0b1020;--hl:#1e3a5f}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.5}
+a{color:var(--accent)}
+h1,h2,h3,h4{margin:0 0 8px}
+button{font:inherit;font-size:14px;cursor:pointer;border:1px solid var(--border);background:var(--panel);color:var(--text);border-radius:8px;padding:6px 12px}
+button:hover:not(:disabled){border-color:var(--accent)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.big{padding:10px 20px;font-size:16px;border-radius:10px}
+button.danger{border-color:var(--swp);color:var(--swp)}
+button:disabled{opacity:.5;cursor:not-allowed}
+input,select,textarea{font:inherit;font-size:14px;color:var(--text);background:var(--panel);border:1px solid var(--border);border-radius:6px;padding:5px 8px}
+.muted{color:var(--muted)} .small{font-size:13px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.spacer{flex:1}
+/* header */
+header.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:14px;padding:10px 24px;background:var(--panel);border-bottom:1px solid var(--border);height:58px}
+.brand{font-weight:800;font-size:20px;text-decoration:none;color:var(--text);margin-right:8px} .brand span{color:var(--accent)}
+.nav{display:flex;gap:2px}
+.nav a{padding:6px 12px;border-radius:8px;text-decoration:none;color:var(--muted);font-weight:500}
+.nav a:hover{background:var(--panel2);color:var(--text)}
+.nav a.on{background:var(--accent-soft);color:var(--accent)}
+.burger{display:none;font-size:18px;padding:4px 10px}
+@media(max-width:820px){
+  .burger{display:inline-block}
+  .nav{display:none;position:absolute;top:58px;left:0;right:0;flex-direction:column;background:var(--panel);border-bottom:1px solid var(--border);padding:8px}
+  .nav.open{display:flex}
+}
+/* search */
+.search{position:relative;display:flex;align-items:center}
+.search input{width:0;padding:0;border-width:0;opacity:0;transition:width .25s,padding .25s,opacity .2s;border-radius:99px 0 0 99px;height:38px}
+.search.open input{width:260px;padding:0 14px;border-width:1px;opacity:1;border-color:var(--search)}
+.search-btn{width:38px;height:38px;border-radius:50%;background:var(--search);border:0;display:flex;align-items:center;justify-content:center;padding:0;box-shadow:0 0 0 3px rgba(249,115,22,.25);flex:none}
+.search-btn:hover{filter:brightness(1.08)}
+.search.open .search-btn{border-radius:0 99px 99px 0;box-shadow:none}
+.search-btn svg{stroke:#fff}
+.search-results{position:absolute;top:46px;right:0;width:330px;background:var(--panel);border:1px solid var(--border);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.15);padding:6px;display:none;max-height:420px;overflow:auto}
+.search.open .search-results.has{display:block}
+.search-results .grp{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:6px 8px 2px}
+.search-results a{display:flex;gap:8px;align-items:center;padding:7px 8px;border-radius:6px;text-decoration:none;color:var(--text);font-size:14px}
+.search-results a:hover,.search-results a.act{background:var(--accent-soft)}
+.search-results a.off{opacity:.5}
+.banner{background:var(--warn-bg);border-bottom:1px solid var(--border);padding:5px 24px;font-size:13px;color:var(--muted)}
+main{max-width:1260px;margin:0 auto;padding:24px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.topic{display:block;text-decoration:none;color:inherit;transition:border-color .15s}
+.topic:hover{border-color:var(--accent)}
+.topic.off{opacity:.55;pointer-events:none}
+.badge{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;background:var(--panel2);color:var(--muted);border:1px solid var(--border);white-space:nowrap}
+.badge.done{background:var(--ok-bg);color:var(--ok);border-color:transparent}
+.badge.prog{background:var(--warn-bg);color:#b45309;border-color:transparent}
+.badge.acc{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.diff-Easy{color:var(--easy);font-weight:600}.diff-Medium{color:var(--medium);font-weight:600}.diff-Hard{color:var(--hard);font-weight:600}
+.cat{margin:24px 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--border);margin:16px 0}
+.tabs a,.tabs button{padding:8px 16px;text-decoration:none;color:var(--muted);border:0;border-bottom:2px solid transparent;background:none;border-radius:0}
+.tabs a.on,.tabs button.on{color:var(--accent);border-bottom-color:var(--accent);font-weight:600}
+.tabs.small{margin:0 0 8px}
+.tabs.small button{padding:4px 10px;font-size:13px}
+.seg{display:inline-flex;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.seg button{border:0;border-radius:0;background:transparent;padding:5px 12px}
+.seg button.on{background:var(--accent);color:#fff}
+.two{display:grid;grid-template-columns:1.3fr 1fr;gap:16px}
+@media(max-width:900px){.two{grid-template-columns:1fr}}
+table.t{border-collapse:collapse;width:100%;font-size:14px}
+table.t th,table.t td{border:1px solid var(--border);padding:6px 10px;text-align:left}
+table.t th{background:var(--panel2)}
+table.list{border-collapse:collapse;width:100%;font-size:14px}
+table.list th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding:8px 10px;border-bottom:1px solid var(--border)}
+table.list td{padding:10px;border-bottom:1px solid var(--border)}
+table.list tr:hover td{background:var(--panel2)}
+table.list a{text-decoration:none;color:var(--text);font-weight:500}
+pre.code{background:var(--code-bg);color:var(--code-text);border-radius:8px;padding:10px 0;margin:0;font:13px/1.6 ui-monospace,Consolas,monospace;overflow:auto}
+pre.code .ln{padding:0 12px;white-space:pre}
+pre.code .ln.hl{background:var(--hl);box-shadow:inset 3px 0 0 var(--cmp)}
+pre.code .no{display:inline-block;width:26px;color:#64748b;user-select:none}
+.kw{color:#c4b5fd}.num{color:#fbbf24}
+.bars{display:flex;align-items:flex-end;gap:6px;height:240px;padding:10px;background:var(--panel2);border-radius:8px}
+.bar{flex:1;background:var(--bar);border-radius:4px 4px 0 0;position:relative;transition:height .2s,background .2s;min-width:10px}
+.bar span{position:absolute;bottom:-22px;left:0;right:0;text-align:center;font-size:12px;font-weight:600;color:var(--text)}
+.bar .tagc{position:absolute;top:-20px;left:0;right:0;text-align:center;font-size:11px;font-weight:700}
+.bar.cmp{background:var(--cmp)}.bar.cmp .tagc{color:var(--cmp)}
+.bar.swp{background:var(--swp)}.bar.swp .tagc{color:var(--swp)}
+.bar.sorted{background:var(--ok)}
+.legend{display:flex;gap:14px;font-size:13px;color:var(--muted);margin-top:30px;flex-wrap:wrap}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.explain{font-size:15px;min-height:72px;background:var(--accent-soft);border-radius:8px;padding:10px 12px}
+.counters{display:flex;gap:16px;font-size:13px;color:var(--muted)}
+.counters b{color:var(--text)}
+.exlist{display:flex;flex-direction:column;gap:6px}
+.exlist a{display:block;padding:8px 10px;border-radius:8px;text-decoration:none;color:var(--text);border:1px solid transparent}
+.exlist a.on{background:var(--accent-soft);border-color:var(--accent)}
+.layout-practice{display:grid;grid-template-columns:240px 1fr;gap:16px}
+@media(max-width:900px){.layout-practice{grid-template-columns:1fr}}
+.fb{padding:10px 12px;border-radius:8px;margin-top:12px;font-size:14px}
+.fb.ok{background:var(--ok-bg)} .fb.err{background:var(--err-bg)} .fb.info{background:var(--panel2)}
+.stage-row{display:flex;gap:6px;align-items:center;margin:6px 0}
+.stage-row label{width:70px;font-size:13px;color:var(--muted)}
+.stage-row input{width:52px;text-align:center}
+input.bad,select.bad{border-color:var(--swp);background:var(--err-bg)}
+input.good,select.good{border-color:var(--ok)}
+.hints{margin-top:16px;border-top:1px dashed var(--border);padding-top:12px}
+.hint{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:8px;background:var(--panel2);margin:6px 0;font-size:14px}
+.hint .tag{flex:none;font-size:11px;font-weight:700;text-transform:uppercase;padding:2px 6px;border-radius:4px;background:var(--accent-soft);color:var(--accent)}
+.hint.lvl2 .tag{background:var(--warn-bg);color:#b45309}
+.hint.lvl3 .tag{background:var(--err-bg);color:var(--swp)}
+.hint pre{margin:6px 0 0}
+.topic-head{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.depth{display:flex;align-items:center;gap:8px;margin-left:auto}
+/* code editor */
+.editor{display:flex;border:1px solid var(--border);border-radius:8px;overflow:hidden;background:var(--code-bg)}
+.editor .gut{padding:10px 6px;color:#64748b;font:13px/1.6 ui-monospace,Consolas,monospace;text-align:right;user-select:none;min-width:36px;overflow:hidden}
+.editor textarea{flex:1;border:0;border-radius:0;background:transparent;color:var(--code-text);font:13px/1.6 ui-monospace,Consolas,monospace;padding:10px;resize:vertical;min-height:280px;outline:none;white-space:pre;tab-size:2}
+.res td.pass{color:var(--ok);font-weight:600}.res td.fail{color:var(--swp);font-weight:600}
+.mono{font-family:ui-monospace,Consolas,monospace;font-size:13px}
+.problem{display:grid;grid-template-columns:1fr 1.15fr;gap:16px;align-items:start}
+@media(max-width:1000px){.problem{grid-template-columns:1fr}}
+.problem .ex{background:var(--panel2);border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px}
+/* CAD editor */
+.cad{display:grid;grid-template-columns:1fr 250px;border:1px solid var(--border);border-radius:10px;overflow:hidden;background:var(--panel)}
+.cad-toolbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:8px;border-bottom:1px solid var(--border);background:var(--panel2)}
+.cad-toolbar button{padding:4px 10px}
+.cad svg{display:block;width:100%;height:440px;background:var(--panel);touch-action:none;user-select:none}
+.cad svg.t-pan{cursor:grab}.cad svg.t-connect{cursor:crosshair}.cad svg.t-delete{cursor:not-allowed}
+.cad-panel{border-left:1px solid var(--border);padding:12px;background:var(--panel2);display:flex;flex-direction:column;gap:8px}
+.cad-panel h4{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:4px 0 0}
+.pal-item{display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid var(--border);border-radius:8px;background:var(--panel);font-size:13px;cursor:grab}
+.pal-item.disabled{opacity:.45;cursor:not-allowed}
+.pal-item.info{cursor:default}
+.pal-item small{color:var(--muted);margin-left:auto}
+.grid-dot{fill:var(--border)}
+.node circle{fill:var(--panel);stroke:var(--text);stroke-width:2}
+.node text{fill:var(--text);font:600 14px system-ui;pointer-events:none}
+.node.sel circle{stroke:var(--accent);stroke-width:3}
+.node.pending circle{stroke:var(--cmp);stroke-width:3;stroke-dasharray:4 3}
+.node.bad circle{stroke:var(--swp);fill:var(--err-bg)}
+.node.good circle{stroke:var(--ok);fill:var(--ok-bg)}
+.node{cursor:move}
+.e-line{stroke:var(--muted);stroke-width:2}
+.e-hit{stroke:transparent;stroke-width:14;cursor:pointer}
+.edge.sel .e-line{stroke:var(--accent);stroke-width:3}
+.arrowhead{fill:var(--muted)}
+.ghost{stroke:var(--cmp);stroke-width:2;stroke-dasharray:5 4}
+.props label{display:block;font-size:13px;margin:6px 0}
+.props input,.props select{width:100%}
+.kbd{font:12px ui-monospace,monospace;border:1px solid var(--border);border-bottom-width:2px;border-radius:4px;padding:0 5px;background:var(--panel2)}
+.mcq label{display:block;padding:8px 10px;border:1px solid var(--border);border-radius:8px;margin:6px 0;cursor:pointer}
+.mcq label.bad{border-color:var(--swp);background:var(--err-bg)}
+.mcq label.good{border-color:var(--ok);background:var(--ok-bg)}
+/* home */
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center;padding:40px 0 30px}
+.hero h1{font-size:46px;line-height:1.1;margin-bottom:14px}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.hero p{font-size:18px;color:var(--muted);max-width:480px}
+.hero .bars{height:260px}
+.stats{display:flex;gap:28px;flex-wrap:wrap;margin-top:22px;font-size:14px;color:var(--muted)}
+.stats b{display:block;font-size:22px;color:var(--text)}
+.zz{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center;padding:44px 0;border-top:1px solid var(--border)}
+.zz.rev .zz-text{order:2}
+.zz-text .step{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.zz-text h2{font-size:30px;margin:6px 0 10px}
+.zz-text p{font-size:17px;color:var(--muted);margin:0;max-width:440px}
+.zz-vis{min-height:250px}
+@media(max-width:860px){.hero,.zz{grid-template-columns:1fr;gap:24px}.zz.rev .zz-text{order:0}.hero h1{font-size:36px}}
+.cta{text-align:center;padding:50px 20px;border-top:1px solid var(--border)}
+.g-node circle{fill:var(--panel);stroke:var(--muted);stroke-width:2;transition:fill .3s,stroke .3s}
+.g-node text{fill:var(--text);font:600 13px system-ui}
+.g-node.cur circle{fill:var(--cmp);stroke:var(--cmp)}
+.g-node.vis circle{fill:var(--ok-bg);stroke:var(--ok)}
+.g-node.q circle{stroke:var(--cmp);stroke-dasharray:4 3}
+.g-edge{stroke:var(--border);stroke-width:2;transition:stroke .3s}
+.g-edge.vis{stroke:var(--ok)}
+.b-node{opacity:0;transform:scale(.4);transform-box:fill-box;transform-origin:center;transition:opacity .35s,transform .35s}
+.b-node.show{opacity:1;transform:scale(1)}
+.b-node circle{fill:var(--panel);stroke:var(--accent);stroke-width:2}
+.b-node.new circle{fill:var(--accent-soft)}
+.b-node text{fill:var(--text);font:600 13px system-ui}
+.b-edge{stroke:var(--muted);stroke-width:2;opacity:0;transition:opacity .35s}
+.b-edge.show{opacity:1}
+.test-row{display:flex;justify-content:space-between;padding:6px 10px;border-radius:6px;background:var(--panel2);margin:4px 0;font-size:13px;transition:background .3s}
+.test-row.pass{background:var(--ok-bg)}
+.test-row .st{font-weight:700;color:var(--muted)}
+.test-row.pass .st{color:var(--ok)}
+/* progress */
+.stat-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.stat-cards .card b{display:block;font-size:28px}
+.pbar{height:10px;background:var(--panel2);border-radius:99px;overflow:hidden;border:1px solid var(--border)}
+.pbar i{display:block;height:100%;background:var(--ok);border-radius:99px}
+</style>
+</head>
+<body>
+<header class="top">
+  <button class="burger" id="burger" aria-label="Menu">☰</button>
+  <a class="brand" href="#/" id="brand"></a>
+  <nav class="nav" id="nav">
+    <a href="#/" data-r="home">Home</a>
+    <a href="#/topics" data-r="topics">Topics</a>
+    <a href="#/code" data-r="code">Code Exercises</a>
+    <a href="#/progress" data-r="progress">Progress</a>
+  </nav>
+  <div class="spacer"></div>
+  <div class="search" id="search">
+    <input id="q" placeholder="Search topics & exercises…" aria-label="Search" autocomplete="off">
+    <button class="search-btn" id="searchBtn" aria-label="Search" title="Search (/)">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2.6" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><line x1="15.5" y1="15.5" x2="21" y2="21"/></svg>
+    </button>
+    <div class="search-results" id="results"></div>
+  </div>
+  <button id="themeBtn" title="Toggle theme">🌙</button>
+</header>
+<div class="banner">🧪 <b>HTML prototype.</b> Fully built: <b>Bubble Sort</b>, the <b>BST</b> drawing exercise and <b>5 code exercises</b>. Python runs via Pyodide in the real app; here only JavaScript runs.</div>
+<main id="app"></main>
+
+<script>
+/* ============ Config & storage ============ */
+const APP_NAME = "AlgoLab"; // single place to rename the app
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem('algolab.'+k); return v===null ? d : JSON.parse(v); }catch{ return d; } },
+  set(k, v){ localStorage.setItem('algolab.'+k, JSON.stringify(v)); }
+};
+const state = { depth: store.get('depth', 'formal'), theme: store.get('theme', 'light'), lang: store.get('lang', 'pseudo') };
+let progress = store.get('progress', {});
+function getP(id){ return progress[id] || (progress[id] = {done:false, hints:0, attempts:0, solution:false}); }
+function peekP(id){ return progress[id] || {done:false, hints:0, attempts:0, solution:false}; }
+function saveP(){ store.set('progress', progress); }
+
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const h = html => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };
+const $ = (sel, root=document) => root.querySelector(sel);
+const $$ = (sel, root=document) => [...root.querySelectorAll(sel)];
+const L = src => ({lines: src.split('\n'), map: {}});
+
+/* ============ Content: topics ============ */
+const TOPICS = [
+  {slug:'bubble-sort', name:'Bubble Sort', cat:'Sorting', diff:'Easy', desc:'Repeatedly swap neighbours that are out of order.', built:true},
+  {slug:'selection-sort', name:'Selection Sort', cat:'Sorting', diff:'Easy', desc:'Pick the smallest remaining element each time.'},
+  {slug:'insertion-sort', name:'Insertion Sort', cat:'Sorting', diff:'Easy', desc:'Insert each element into a growing sorted part.'},
+  {slug:'merge-sort', name:'Merge Sort', cat:'Sorting', diff:'Medium', desc:'Split in halves, sort each, merge them back.'},
+  {slug:'quick-sort', name:'Quick Sort', cat:'Sorting', diff:'Medium', desc:'Partition around a pivot, then recurse.'},
+  {slug:'linear-search', name:'Linear Search', cat:'Searching', diff:'Easy', desc:'Check every element one by one.'},
+  {slug:'binary-search', name:'Binary Search', cat:'Searching', diff:'Easy', desc:'Halve a sorted range each step.'},
+  {slug:'array', name:'Array', cat:'Linear Data Structures', diff:'Easy', desc:'Insert, delete and access by index.'},
+  {slug:'stack', name:'Stack', cat:'Linear Data Structures', diff:'Easy', desc:'Last in, first out.'},
+  {slug:'queue', name:'Queue', cat:'Linear Data Structures', diff:'Easy', desc:'First in, first out.'},
+  {slug:'linked-list', name:'Singly Linked List', cat:'Linear Data Structures', diff:'Medium', desc:'Nodes connected by next pointers.'},
+  {slug:'bst', name:'Binary Search Tree', cat:'Trees', diff:'Medium', desc:'Smaller values left, larger values right.', built:'partial'},
+  {slug:'bfs', name:'Breadth-First Search', cat:'Graphs', diff:'Medium', desc:'Explore a graph level by level.'},
+  {slug:'dfs', name:'Depth-First Search', cat:'Graphs', diff:'Medium', desc:'Go as deep as possible, then backtrack.'},
+];
+const topicBySlug = s => TOPICS.find(t => t.slug === s);
+const TOPIC_EXERCISES = {
+  'bubble-sort': [['bs-stages','Write each pass'],['bs-table','Sorting complexity table'],['bs-code','Implement bubble sort'],['bs-invariant','Outer loop invariant (Formal)']],
+  'bst': [['bst-draw','Draw the BST after insertions']]
+};
+const REQUIRED = {'bubble-sort':['bs-stages','bs-table','bs-code'], 'bst':['bst-draw']};
+
+const LANGS = [{id:'pseudo',label:'Pseudocode'},{id:'python',label:'Python'},{id:'java',label:'Java'},{id:'cpp',label:'C++'},{id:'js',label:'JavaScript'}];
+const KW = {
+  pseudo:['procedure','end','for','each','in','to','if','then','else','return','while','not','and','or','swap','true','false','length','floor','push','pop','onto','empty'],
+  python:['def','for','in','range','if','elif','else','not','and','or','return','break','True','False','len','None','while','enumerate'],
+  js:['function','const','let','for','of','in','if','else','return','break','true','false','new','while','Map'],
+  java:['static','void','int','boolean','char','for','if','else','break','true','false','return','new','while','String','null'],
+  cpp:['void','int','bool','char','for','if','else','break','true','false','return','std','while','auto','vector','string']
+};
+const BUBBLE_CODE = {
+  pseudo:{map:{outer:2,compare:5,swap:6,early:10,done:12}, lines:[
+'procedure BubbleSort(A)','    n ← length(A)','    for i ← 1 to n - 1','        swapped ← false','        for j ← 1 to n - i','            if A[j] > A[j + 1] then','                swap A[j] and A[j + 1]','                swapped ← true','            end if','        end for','        if not swapped then return','    end for','end procedure']},
+  python:{map:{outer:2,compare:5,swap:6,early:8,done:10}, lines:[
+'def bubble_sort(a):','    n = len(a)','    for i in range(n - 1):','        swapped = False','        for j in range(n - 1 - i):','            if a[j] > a[j + 1]:','                a[j], a[j + 1] = a[j + 1], a[j]','                swapped = True','        if not swapped:','            break','    return a']},
+  java:{map:{outer:2,compare:5,swap:6,early:12,done:14}, lines:[
+'static void bubbleSort(int[] a) {','    int n = a.length;','    for (int i = 0; i < n - 1; i++) {','        boolean swapped = false;','        for (int j = 0; j < n - 1 - i; j++) {','            if (a[j] > a[j + 1]) {','                int t = a[j];','                a[j] = a[j + 1];','                a[j + 1] = t;','                swapped = true;','            }','        }','        if (!swapped) break;','    }','}']},
+  cpp:{map:{outer:2,compare:5,swap:6,early:10,done:12}, lines:[
+'void bubbleSort(std::vector<int>& a) {','    int n = a.size();','    for (int i = 0; i < n - 1; i++) {','        bool swapped = false;','        for (int j = 0; j < n - 1 - i; j++) {','            if (a[j] > a[j + 1]) {','                std::swap(a[j], a[j + 1]);','                swapped = true;','            }','        }','        if (!swapped) break;','    }','}']},
+  js:{map:{outer:2,compare:5,swap:6,early:10,done:12}, lines:[
+'function bubbleSort(a) {','  const n = a.length;','  for (let i = 0; i < n - 1; i++) {','    let swapped = false;','    for (let j = 0; j < n - 1 - i; j++) {','      if (a[j] > a[j + 1]) {','        [a[j], a[j + 1]] = [a[j + 1], a[j]];','        swapped = true;','      }','    }','    if (!swapped) break;','  }','  return a;','}']}
+};
+const BUBBLE_LEARN = {
+  intuitive: `
+    <p>Bubble sort walks through the list again and again, comparing each pair of <b>neighbours</b> and swapping them if they are in the wrong order. Big values "bubble up" to the end, like air bubbles rising in water.</p>
+    <p><b>Analogy:</b> lining people up by height, where only people standing next to each other may swap places.</p>
+    <p><b>When to use it:</b> almost never in real software, but it is the easiest sorting algorithm to understand, and it is quick on lists that are already nearly sorted.</p>
+    <p><b>Why is it O(n²)?</b> Each pass puts one more value in its final place at the end, so you need about <i>n</i> passes, and each pass looks at about <i>n</i> pairs.</p>`,
+  formal: `
+    <p><b>Definition.</b> Given A[1..n], for i = 1..n−1, compare A[j] and A[j+1] for j = 1..n−i and swap them when A[j] &gt; A[j+1]. Stop early if a pass makes no swap.</p>
+    <p><b>Inner loop invariant.</b> At the start of iteration j, A[j] = max(A[1..j]).</p>
+    <p><b>Outer loop invariant.</b> At the start of pass i, A[n−i+2..n] holds the i−1 largest elements of A, in sorted order.</p>
+    <p><b>Correctness.</b> <i>Initialization:</i> the suffix is empty. <i>Maintenance:</i> when the inner loop ends (j = n−i+1), the inner invariant gives A[n−i+1] = max(A[1..n−i+1]), so the sorted suffix grows by one. <i>Termination:</i> after pass n−1, A[2..n] is final, so A[1] is the minimum and A is sorted. If a pass makes no swap, A[1..n−i+1] has no adjacent inversion, so it is sorted.</p>
+    <p><b>Complexity.</b> Worst-case comparisons: Σ<sub>i=1</sub><sup>n−1</sup>(n−i) = n(n−1)/2 = Θ(n²). Each swap removes exactly one inversion, so #swaps = inv(A) ≤ n(n−1)/2. Best case (sorted input, early exit): n−1 comparisons, Θ(n). Extra space Θ(1). <b>Stable</b>, because equal elements are never swapped (strict &gt;).</p>`
+};
+
+/* ============ Content: code exercises (LeetCode-style bank) ============ */
+const PROBLEMS = [
+{
+  id:'two-sum', num:1, title:'Two Sum', diff:'Easy', tags:['array'], tagNames:['Array','Hash Table'],
+  fn:{js:'twoSum', python:'two_sum'}, argNames:['nums','target'],
+  statement:`<p>Given an array of integers <code>nums</code> and an integer <code>target</code>, return the <b>indices</b> of the two numbers that add up to <code>target</code>.</p><p>Each input has exactly one solution, and you may not use the same element twice. Return the indices in increasing order.</p>`,
+  examples:[['nums = [2,7,11,15], target = 9','[0,1]','nums[0] + nums[1] = 2 + 7 = 9'],['nums = [3,2,4], target = 6','[1,2]','']],
+  constraints:['2 ≤ nums.length ≤ 10⁴','−10⁹ ≤ nums[i], target ≤ 10⁹','Exactly one valid answer exists.'],
+  starter:{js:`function twoSum(nums, target) {\n  // Return [i, j] with nums[i] + nums[j] === target and i < j.\n\n}\n`, python:`def two_sum(nums, target):\n    # Return [i, j] with nums[i] + nums[j] == target and i < j.\n    pass\n`},
+  visible:[{args:[[2,7,11,15],9],expected:[0,1]},{args:[[3,2,4],6],expected:[1,2]},{args:[[3,3],6],expected:[0,1]}],
+  hidden:[{args:[[1,5,9,13],22],expected:[2,3]},{args:[[-3,4,3,90],0],expected:[0,2]},{args:[Array.from({length:10000},(_, i) => i),19997],expected:[9998,9999]}],
+  hints:[
+    {text:'For each number, which <b>other</b> number would you need to reach the target?'},
+    {text:'Checking every pair is O(n²). A <b>hash map</b> lets you check in O(1) whether you have already seen a number.'},
+    {text:'Walk through <code>nums</code> once. For each <code>nums[i]</code>, check if <code>target − nums[i]</code> is in the map. If yes, you are done; if not, store <code>nums[i] → i</code>.'},
+  ],
+  explain:'One pass with a hash map from value to index. When the complement of the current number is already in the map, the pair is found.',
+  complexity:'Time O(n), space O(n).',
+  solution:{
+    pseudo:L(`procedure TwoSum(nums, target)\n    seen ← empty hash map\n    for i ← 0 to length(nums) - 1\n        need ← target - nums[i]\n        if need in seen then\n            return [seen[need], i]\n        end if\n        seen[nums[i]] ← i\n    end for\nend procedure`),
+    python:L(`def two_sum(nums, target):\n    seen = {}\n    for i, x in enumerate(nums):\n        if target - x in seen:\n            return [seen[target - x], i]\n        seen[x] = i`),
+    java:L(`int[] twoSum(int[] nums, int target) {\n    Map<Integer, Integer> seen = new HashMap<>();\n    for (int i = 0; i < nums.length; i++) {\n        Integer j = seen.get(target - nums[i]);\n        if (j != null) return new int[]{j, i};\n        seen.put(nums[i], i);\n    }\n    return new int[0];\n}`),
+    cpp:L(`vector<int> twoSum(vector<int>& nums, int target) {\n    unordered_map<int, int> seen;\n    for (int i = 0; i < nums.size(); i++) {\n        auto it = seen.find(target - nums[i]);\n        if (it != seen.end()) return {it->second, i};\n        seen[nums[i]] = i;\n    }\n    return {};\n}`),
+    js:L(`function twoSum(nums, target) {\n  const seen = new Map();\n  for (let i = 0; i < nums.length; i++) {\n    const need = target - nums[i];\n    if (seen.has(need)) return [seen.get(need), i];\n    seen.set(nums[i], i);\n  }\n  return [];\n}`)
+  }
+},
+{
+  id:'valid-parentheses', num:2, title:'Valid Parentheses', diff:'Easy', tags:['stack'], tagNames:['Stack','String'],
+  fn:{js:'isValid', python:'is_valid'}, argNames:['s'],
+  statement:`<p>Given a string <code>s</code> containing only the characters <code>()[]{}</code>, decide whether it is <b>valid</b>.</p><p>A string is valid if every opening bracket is closed by the same type of bracket, and brackets are closed in the correct order.</p>`,
+  examples:[['s = "()[]{}"','true',''],['s = "(]"','false','( is closed by ]'],['s = "{[]}"','true','']],
+  constraints:['1 ≤ s.length ≤ 10⁴','s contains only ()[]{}'],
+  starter:{js:`function isValid(s) {\n  // Return true if the brackets in s are balanced.\n\n}\n`, python:`def is_valid(s):\n    # Return True if the brackets in s are balanced.\n    pass\n`},
+  visible:[{args:['()'],expected:true},{args:['()[]{}'],expected:true},{args:['(]'],expected:false}],
+  hidden:[{args:['([)]'],expected:false},{args:['{[]}'],expected:true},{args:['(('],expected:false},{args:[']'],expected:false},{args:['('.repeat(5000)+')'.repeat(5000)],expected:true}],
+  hints:[
+    {text:'Which opening bracket has to be closed <b>first</b>?'},
+    {text:'The most recently opened bracket must be closed first. That is last-in, first-out, so think <b>stack</b>.'},
+    {text:'Push every opening bracket. On a closing bracket, pop and check that it matches. At the end, the stack must be empty.'},
+  ],
+  explain:'Push opening brackets onto a stack; each closing bracket must match the top of the stack. The string is valid if nothing is left over.',
+  complexity:'Time O(n), space O(n).',
+  solution:{
+    pseudo:L(`procedure IsValid(s)\n    stack ← empty stack\n    for each c in s\n        if c is an opening bracket then\n            push c onto stack\n        else if stack is empty or pop(stack) ≠ match(c) then\n            return false\n        end if\n    end for\n    return stack is empty\nend procedure`),
+    python:L(`def is_valid(s):\n    pairs = {')': '(', ']': '[', '}': '{'}\n    stack = []\n    for c in s:\n        if c in pairs:\n            if not stack or stack.pop() != pairs[c]:\n                return False\n        else:\n            stack.append(c)\n    return not stack`),
+    java:L(`boolean isValid(String s) {\n    Deque<Character> stack = new ArrayDeque<>();\n    for (char c : s.toCharArray()) {\n        if (c == '(' || c == '[' || c == '{') stack.push(c);\n        else {\n            if (stack.isEmpty()) return false;\n            char o = stack.pop();\n            if ((c == ')' && o != '(') || (c == ']' && o != '[') || (c == '}' && o != '{')) return false;\n        }\n    }\n    return stack.isEmpty();\n}`),
+    cpp:L(`bool isValid(string s) {\n    stack<char> st;\n    for (char c : s) {\n        if (c == '(' || c == '[' || c == '{') st.push(c);\n        else {\n            if (st.empty()) return false;\n            char o = st.top(); st.pop();\n            if ((c == ')' && o != '(') || (c == ']' && o != '[') || (c == '}' && o != '{')) return false;\n        }\n    }\n    return st.empty();\n}`),
+    js:L(`function isValid(s) {\n  const pairs = { ')': '(', ']': '[', '}': '{' };\n  const stack = [];\n  for (const c of s) {\n    if (c in pairs) {\n      if (stack.pop() !== pairs[c]) return false;\n    } else stack.push(c);\n  }\n  return stack.length === 0;\n}`)
+  }
+},
+{
+  id:'binary-search', num:3, title:'Binary Search', diff:'Easy', tags:['binary-search'], tagNames:['Array','Binary Search'],
+  fn:{js:'search', python:'search'}, argNames:['nums','target'],
+  statement:`<p>Given a <b>sorted</b> array of distinct integers <code>nums</code> and an integer <code>target</code>, return the index of <code>target</code>, or <code>-1</code> if it is not in the array.</p><p>Your algorithm must run in <b>O(log n)</b> time.</p>`,
+  examples:[['nums = [-1,0,3,5,9,12], target = 9','4','9 is at index 4'],['nums = [-1,0,3,5,9,12], target = 2','-1','2 is not in nums']],
+  constraints:['1 ≤ nums.length ≤ 10⁵','nums is sorted in ascending order','All values are distinct'],
+  starter:{js:`function search(nums, target) {\n  // Return the index of target, or -1.\n\n}\n`, python:`def search(nums, target):\n    # Return the index of target, or -1.\n    pass\n`},
+  visible:[{args:[[-1,0,3,5,9,12],9],expected:4},{args:[[-1,0,3,5,9,12],2],expected:-1},{args:[[5],5],expected:0}],
+  hidden:[{args:[[1,2,3,4,5,6,7,8],1],expected:0},{args:[[1,2,3,4,5,6,7,8],8],expected:7},{args:[[2,4],3],expected:-1},{args:[Array.from({length:100000},(_, i) => i * 2),77778],expected:38889}],
+  hints:[
+    {text:'The array is sorted. What can you learn from looking at the <b>middle</b> element?'},
+    {text:'Keep two indices, <code>low</code> and <code>high</code>, and throw away half of the range at every step.'},
+    {text:'While <code>low ≤ high</code>: <code>mid = floor((low + high) / 2)</code>. If <code>nums[mid] &lt; target</code>, set <code>low = mid + 1</code>; if bigger, <code>high = mid − 1</code>; otherwise you found it.'},
+  ],
+  explain:'Keep a search range [low, high]. Compare the middle element with the target and discard the half that cannot contain it.',
+  complexity:'Time O(log n), space O(1).',
+  solution:{
+    pseudo:L(`procedure Search(nums, target)\n    low ← 0\n    high ← length(nums) - 1\n    while low ≤ high\n        mid ← floor((low + high) / 2)\n        if nums[mid] = target then return mid\n        else if nums[mid] < target then low ← mid + 1\n        else high ← mid - 1\n        end if\n    end while\n    return -1\nend procedure`),
+    python:L(`def search(nums, target):\n    low, high = 0, len(nums) - 1\n    while low <= high:\n        mid = (low + high) // 2\n        if nums[mid] == target:\n            return mid\n        if nums[mid] < target:\n            low = mid + 1\n        else:\n            high = mid - 1\n    return -1`),
+    java:L(`int search(int[] nums, int target) {\n    int low = 0, high = nums.length - 1;\n    while (low <= high) {\n        int mid = low + (high - low) / 2;\n        if (nums[mid] == target) return mid;\n        if (nums[mid] < target) low = mid + 1;\n        else high = mid - 1;\n    }\n    return -1;\n}`),
+    cpp:L(`int search(vector<int>& nums, int target) {\n    int low = 0, high = nums.size() - 1;\n    while (low <= high) {\n        int mid = low + (high - low) / 2;\n        if (nums[mid] == target) return mid;\n        if (nums[mid] < target) low = mid + 1;\n        else high = mid - 1;\n    }\n    return -1;\n}`),
+    js:L(`function search(nums, target) {\n  let low = 0, high = nums.length - 1;\n  while (low <= high) {\n    const mid = Math.floor((low + high) / 2);\n    if (nums[mid] === target) return mid;\n    if (nums[mid] < target) low = mid + 1;\n    else high = mid - 1;\n  }\n  return -1;\n}`)
+  }
+},
+{
+  id:'sort-colors', num:4, title:'Sort Colors', diff:'Medium', tags:['bubble-sort','quick-sort'], tagNames:['Array','Sorting','Two Pointers'],
+  fn:{js:'sortColors', python:'sort_colors'}, argNames:['nums'],
+  statement:`<p>Given an array <code>nums</code> containing only <code>0</code>, <code>1</code> and <code>2</code> (red, white and blue), sort it <b>in place</b> so that equal values are next to each other, in the order 0, 1, 2.</p><p>Do not use the built-in sort. Can you do it in <b>one pass</b>?</p>`,
+  examples:[['nums = [2,0,2,1,1,0]','[0,0,1,1,2,2]',''],['nums = [2,0,1]','[0,1,2]','']],
+  constraints:['1 ≤ nums.length ≤ 300','nums[i] is 0, 1 or 2','Modify nums in place (no return value needed)'],
+  starter:{js:`function sortColors(nums) {\n  // Sort nums in place. No return needed.\n\n}\n`, python:`def sort_colors(nums):\n    # Sort nums in place. No return needed.\n    pass\n`},
+  visible:[{args:[[2,0,2,1,1,0]],expected:[0,0,1,1,2,2]},{args:[[2,0,1]],expected:[0,1,2]},{args:[[0]],expected:[0]}],
+  hidden:[{args:[[1,1,1]],expected:[1,1,1]},{args:[[2,2,0,0]],expected:[0,0,2,2]},{args:[[1,0]],expected:[0,1]},{args:[Array.from({length:300},(_, i) => (i * 7) % 3)],expected:Array.from({length:300},(_, i) => (i * 7) % 3).sort()}],
+  hints:[
+    {text:'There are only <b>three</b> different values. Does that change what kind of sort you need?'},
+    {text:'Keep three regions: 0s at the front, 2s at the back, and the unknown part in the middle.'},
+    {text:'Use pointers <code>low</code>, <code>mid</code> and <code>high</code>. If <code>nums[mid]</code> is 0, swap it with <code>low</code> and move both forward; if 1, move <code>mid</code>; if 2, swap with <code>high</code> and move <code>high</code> back only.'},
+  ],
+  explain:'The "Dutch national flag" partition, like one step of a 3-way quick sort. Three pointers keep 0s before low, 2s after high, and unknown values between mid and high.',
+  complexity:'Time O(n) in one pass, space O(1).',
+  solution:{
+    pseudo:L(`procedure SortColors(A)\n    low ← 0\n    mid ← 0\n    high ← length(A) - 1\n    while mid ≤ high\n        if A[mid] = 0 then\n            swap A[low] and A[mid]\n            low ← low + 1\n            mid ← mid + 1\n        else if A[mid] = 1 then\n            mid ← mid + 1\n        else\n            swap A[mid] and A[high]\n            high ← high - 1\n        end if\n    end while\nend procedure`),
+    python:L(`def sort_colors(nums):\n    low, mid, high = 0, 0, len(nums) - 1\n    while mid <= high:\n        if nums[mid] == 0:\n            nums[low], nums[mid] = nums[mid], nums[low]\n            low += 1\n            mid += 1\n        elif nums[mid] == 1:\n            mid += 1\n        else:\n            nums[mid], nums[high] = nums[high], nums[mid]\n            high -= 1`),
+    java:L(`void sortColors(int[] nums) {\n    int low = 0, mid = 0, high = nums.length - 1;\n    while (mid <= high) {\n        if (nums[mid] == 0) { int t = nums[low]; nums[low++] = nums[mid]; nums[mid++] = t; }\n        else if (nums[mid] == 1) mid++;\n        else { int t = nums[high]; nums[high--] = nums[mid]; nums[mid] = t; }\n    }\n}`),
+    cpp:L(`void sortColors(vector<int>& nums) {\n    int low = 0, mid = 0, high = nums.size() - 1;\n    while (mid <= high) {\n        if (nums[mid] == 0) std::swap(nums[low++], nums[mid++]);\n        else if (nums[mid] == 1) mid++;\n        else std::swap(nums[mid], nums[high--]);\n    }\n}`),
+    js:L(`function sortColors(nums) {\n  let low = 0, mid = 0, high = nums.length - 1;\n  while (mid <= high) {\n    if (nums[mid] === 0) {\n      [nums[low], nums[mid]] = [nums[mid], nums[low]];\n      low++; mid++;\n    } else if (nums[mid] === 1) mid++;\n    else {\n      [nums[mid], nums[high]] = [nums[high], nums[mid]];\n      high--;\n    }\n  }\n}`)
+  }
+},
+{
+  id:'number-of-islands', num:5, title:'Number of Islands', diff:'Medium', tags:['bfs','dfs'], tagNames:['Graph','BFS','DFS','Matrix'],
+  fn:{js:'numIslands', python:'num_islands'}, argNames:['grid'],
+  statement:`<p>Given a 2D grid of <code>1</code>s (land) and <code>0</code>s (water), return the number of <b>islands</b>.</p><p>An island is a group of land cells connected <b>horizontally or vertically</b>. The grid is surrounded by water.</p>`,
+  examples:[['grid = [[1,1,0,0],[1,1,0,0],[0,0,1,0],[0,0,0,1]]','3','Top-left block, the middle cell and the bottom-right cell'],['grid = [[1,1,1],[0,1,0],[1,1,1]]','1','']],
+  constraints:['1 ≤ rows, cols ≤ 300','grid[i][j] is 0 or 1'],
+  starter:{js:`function numIslands(grid) {\n  // Return the number of islands in grid.\n\n}\n`, python:`def num_islands(grid):\n    # Return the number of islands in grid.\n    pass\n`},
+  visible:[{args:[[[1,1,0,0],[1,1,0,0],[0,0,1,0],[0,0,0,1]]],expected:3},{args:[[[1,1,1],[0,1,0],[1,1,1]]],expected:1},{args:[[[0]]],expected:0}],
+  hidden:[{args:[[[1,0,1,0,1]]],expected:3},{args:[[[1],[1],[1]]],expected:1},{args:[[[1,0,1,0],[0,1,0,1],[1,0,1,0],[0,1,0,1]]],expected:8},{args:[Array.from({length:60},() => Array(60).fill(1))],expected:1}],
+  hints:[
+    {text:'When you find one piece of land, how much of its island can you reach from there?'},
+    {text:'Start a <b>DFS or BFS</b> from each land cell you have not visited yet. It visits the whole island. Count how many times you start one.'},
+    {text:'Mark visited land as <code>0</code> ("sink" it) so it is never counted twice, then visit the 4 neighbours: up, down, left, right.'},
+  ],
+  explain:'Scan the grid. Each time you meet unvisited land, count a new island and flood-fill (DFS) everything connected to it.',
+  complexity:'Time O(rows × cols), space O(rows × cols) in the worst case for the recursion.',
+  solution:{
+    pseudo:L(`procedure NumIslands(grid)\n    count ← 0\n    for each cell (r, c) in grid\n        if grid[r][c] = 1 then\n            count ← count + 1\n            Sink(grid, r, c)\n        end if\n    end for\n    return count\nend procedure\n\nprocedure Sink(grid, r, c)\n    if (r, c) is outside grid or grid[r][c] = 0 then return\n    grid[r][c] ← 0\n    Sink(grid, r + 1, c)\n    Sink(grid, r - 1, c)\n    Sink(grid, r, c + 1)\n    Sink(grid, r, c - 1)\nend procedure`),
+    python:L(`def num_islands(grid):\n    rows, cols = len(grid), len(grid[0])\n    def sink(r, c):\n        if r < 0 or c < 0 or r >= rows or c >= cols or grid[r][c] != 1:\n            return\n        grid[r][c] = 0\n        sink(r + 1, c); sink(r - 1, c)\n        sink(r, c + 1); sink(r, c - 1)\n    count = 0\n    for r in range(rows):\n        for c in range(cols):\n            if grid[r][c] == 1:\n                count += 1\n                sink(r, c)\n    return count`),
+    java:L(`int numIslands(int[][] grid) {\n    int count = 0;\n    for (int r = 0; r < grid.length; r++)\n        for (int c = 0; c < grid[0].length; c++)\n            if (grid[r][c] == 1) { count++; sink(grid, r, c); }\n    return count;\n}\n\nvoid sink(int[][] g, int r, int c) {\n    if (r < 0 || c < 0 || r >= g.length || c >= g[0].length || g[r][c] != 1) return;\n    g[r][c] = 0;\n    sink(g, r + 1, c); sink(g, r - 1, c);\n    sink(g, r, c + 1); sink(g, r, c - 1);\n}`),
+    cpp:L(`void sink(vector<vector<int>>& g, int r, int c) {\n    if (r < 0 || c < 0 || r >= g.size() || c >= g[0].size() || g[r][c] != 1) return;\n    g[r][c] = 0;\n    sink(g, r + 1, c); sink(g, r - 1, c);\n    sink(g, r, c + 1); sink(g, r, c - 1);\n}\n\nint numIslands(vector<vector<int>>& grid) {\n    int count = 0;\n    for (int r = 0; r < grid.size(); r++)\n        for (int c = 0; c < grid[0].size(); c++)\n            if (grid[r][c] == 1) { count++; sink(grid, r, c); }\n    return count;\n}`),
+    js:L(`function numIslands(grid) {\n  const sink = (r, c) => {\n    if (r < 0 || c < 0 || r >= grid.length || c >= grid[0].length || grid[r][c] !== 1) return;\n    grid[r][c] = 0;\n    sink(r + 1, c); sink(r - 1, c);\n    sink(r, c + 1); sink(r, c - 1);\n  };\n  let count = 0;\n  for (let r = 0; r < grid.length; r++)\n    for (let c = 0; c < grid[0].length; c++)\n      if (grid[r][c] === 1) { count++; sink(r, c); }\n  return count;\n}`)
+  }
+}
+];
+const problemById = id => PROBLEMS.find(p => p.id === id);
+
+/* ============ Bubble sort step generator (single source of truth) ============ */
+function bubbleSteps(input){
+  const a = [...input], n = a.length, steps = [], sorted = new Set();
+  let comps = 0, swaps = 0;
+  const push = (line, cmp, swp, intuitive, formal) => steps.push({arr:[...a], cmp, swp, sorted:[...sorted], line, exp:{intuitive, formal}, counters:{comparisons:comps, swaps}});
+  push('outer', [], [], `Start with [${a.join(', ')}]. We sweep left to right and swap neighbours that are out of order.`,
+       `Input A[1..${n}] = [${a.join(', ')}]. Outer invariant: before pass 1 the sorted suffix is empty.`);
+  for (let i = 0; i < n - 1; i++){
+    let swapped = false;
+    push('outer', [], [], `Pass ${i+1}: the largest unsorted value will "bubble" to position ${n-i}.`,
+         `Pass i = ${i+1}, j = 1..${n-1-i}. Invariant: A[${n-i+1}..${n}] already holds the ${i} largest values in order${i===0?' (empty)':''}.`);
+    for (let j = 0; j < n - 1 - i; j++){
+      comps++;
+      const bigger = a[j] > a[j+1];
+      push('compare', [j, j+1], [],
+        `Compare ${a[j]} and ${a[j+1]}. ${bigger ? `${a[j]} > ${a[j+1]}, so they are in the wrong order.` : `${a[j]} ≤ ${a[j+1]}: already in order, no swap.`}`,
+        `Compare A[${j+1}] = ${a[j]} with A[${j+2}] = ${a[j+1]}: ${bigger ? 'inversion found.' : 'no inversion.'} Inner invariant: A[${j+1}] = max(A[1..${j+1}]).`);
+      if (bigger){
+        [a[j], a[j+1]] = [a[j+1], a[j]]; swaps++; swapped = true;
+        push('swap', [], [j, j+1], `Swap them → [${a.join(', ')}].`,
+             `Swap removes exactly one inversion (swaps so far = ${swaps}). Now A[${j+2}] = max(A[1..${j+2}]) = ${a[j+1]}.`);
+      }
+    }
+    sorted.add(n - 1 - i);
+    if (!swapped){
+      for (let k = 0; k < n; k++) sorted.add(k);
+      push('early', [], [], `No swaps in this pass, so the array is already sorted. Stop early.`,
+           `No adjacent inversion in A[1..${n-i}] ⇒ it is sorted; with the invariant, all of A is sorted. This is why the best case is Θ(n).`);
+      break;
+    }
+  }
+  for (let k = 0; k < n; k++) sorted.add(k);
+  push('done', [], [], `Done! Sorted: [${a.join(', ')}], using ${comps} comparisons and ${swaps} swaps.`,
+       `Terminated. Comparisons = ${comps} ≤ n(n−1)/2 = ${n*(n-1)/2}; swaps = ${swaps} = number of inversions in the input.`);
+  return steps;
+}
+function bubblePasses(input){
+  const a = [...input], out = [], swapsPerPass = [];
+  for (let i = 0; i < a.length - 1; i++){
+    const sw = [];
+    for (let j = 0; j < a.length - 1 - i; j++) if (a[j] > a[j+1]){ sw.push(`${a[j]}↔${a[j+1]}`); [a[j], a[j+1]] = [a[j+1], a[j]]; }
+    out.push([...a]); swapsPerPass.push(sw);
+  }
+  return {out, swapsPerPass};
+}
+function barsHTML(s, showTags = true){
+  const max = Math.max(...s.arr, 1);
+  return s.arr.map((v, i) => {
+    const cls = s.swp.includes(i) ? 'swp' : s.cmp.includes(i) ? 'cmp' : s.sorted.includes(i) ? 'sorted' : '';
+    const tag = !showTags ? '' : cls === 'swp' ? 'swap' : cls === 'cmp' ? 'cmp' : '';
+    return `<div class="bar ${cls}" style="height:${Math.max(6, v / max * 100)}%"><div class="tagc">${tag}</div><span>${v}</span></div>`;
+  }).join('');
+}
+
+/* ============ Shared UI ============ */
+function hl(line, lang){
+  const re = new RegExp(`\\b(${KW[lang].join('|')})\\b|\\b(\\d+)\\b`, 'g');
+  return esc(line).replace(re, (m, k, n) => k ? `<span class="kw">${k}</span>` : `<span class="num">${n}</span>`);
+}
+function codeView(codeSet){
+  const wrap = h('<div class="codeview"></div>');
+  let current = null;
+  function draw(){
+    const c = codeSet[state.lang];
+    wrap.innerHTML = `<div class="tabs small">${LANGS.map(l => `<button data-l="${l.id}" class="${l.id===state.lang?'on':''}">${l.label}</button>`).join('')}</div>
+      <pre class="code">${c.lines.map((ln, i) => `<div class="ln${current && c.map[current]===i ? ' hl' : ''}"><span class="no">${i+1}</span>${hl(ln, state.lang)}</div>`).join('')}</pre>`;
+    $$('[data-l]', wrap).forEach(b => b.onclick = () => { state.lang = b.dataset.l; store.set('lang', state.lang); draw(); });
+  }
+  draw();
+  return {el: wrap, highlight(id){ current = id; draw(); }};
+}
+const LEVELS = ['Nudge', 'Direction', 'Almost there', 'Last hint'];
+function hintsBox(exId, hints, {onSolution, solutionLabel='Show solution'} = {}){
+  const el = h('<div class="hints"></div>');
+  const list = () => hints.filter(x => !x.depth || x.depth === state.depth);
+  function draw(){
+    const hs = list(), p = getP(exId), n = Math.min(p.hints, hs.length);
+    el.innerHTML = `<div class="row"><b>Hints</b><span class="muted small">${n ? `${n} of ${hs.length} shown` : 'Hidden until you ask for one.'}</span></div>
+      ${hs.slice(0, n).map((x, i) => `<div class="hint lvl${i+1}"><span class="tag">${LEVELS[i]}</span><div>${typeof x.text === 'function' ? x.text() : x.text}</div></div>`).join('')}
+      <div class="row" style="margin-top:6px">
+        ${n < hs.length ? `<button data-a="hint">💡 Show hint ${n+1} of ${hs.length} (${LEVELS[n]})</button>` : ''}
+        ${n >= hs.length && onSolution ? `<button data-a="sol">${solutionLabel}</button><span class="small muted">No hints left. The next step is the full answer.</span>` : ''}
+      </div>`;
+    const hb = $('[data-a=hint]', el); if (hb) hb.onclick = () => { p.hints++; saveP(); draw(); };
+    const sb = $('[data-a=sol]', el); if (sb) sb.onclick = () => { if (confirm('Show the full solution?')) { p.solution = true; saveP(); onSolution(); } };
+  }
+  draw();
+  return {el, redraw: draw};
+}
+function stuckNote(exId){ const p = getP(exId); return p.attempts >= 2 && p.hints === 0 ? ' <span class="muted">Stuck? Hints are available.</span>' : ''; }
+function hintUsage(exId){ const n = getP(exId).hints; return n ? ` (solved with ${n} hint${n>1?'s':''})` : ' (no hints used)'; }
+function markDone(id){ const p = getP(id); p.done = true; saveP(); }
+
+/* ============ Code runner (JS in a Web Worker) ============ */
+const WORKER_SRC = `
+self.onmessage = (e) => {
+  const { code, fnName, tests } = e.data;
+  let logs = [];
+  const fakeConsole = { log: (...a) => logs.push(a.map(x => typeof x === 'object' ? JSON.stringify(x) : String(x)).join(' ')) };
+  let fn;
+  try { fn = new Function('console', code + '\\n;return typeof ' + fnName + ' === "function" ? ' + fnName + ' : null;')(fakeConsole); }
+  catch (err) { self.postMessage({ fatal: 'Syntax error: ' + err.message }); return; }
+  if (!fn) { self.postMessage({ fatal: 'No function named ' + fnName + ' was found.' }); return; }
+  const results = tests.map(t => {
+    logs = [];
+    try {
+      const args = JSON.parse(JSON.stringify(t.args));
+      const ret = fn(...args);
+      const out = ret === undefined ? args[0] : ret;
+      return { ok: JSON.stringify(out) === JSON.stringify(t.expected), actual: out === undefined ? null : out, stdout: logs.join('\\n') };
+    } catch (err) { return { ok: false, error: err.name + ': ' + err.message, stdout: logs.join('\\n') }; }
+  });
+  self.postMessage({ results });
+};`;
+function runJS(code, fnName, tests){
+  return new Promise(resolve => {
+    const w = new Worker(URL.createObjectURL(new Blob([WORKER_SRC], {type:'text/javascript'})));
+    const t = setTimeout(() => { w.terminate(); resolve({fatal:'Time limit exceeded (3 s). Is there an infinite loop?'}); }, 3000);
+    w.onmessage = e => { clearTimeout(t); w.terminate(); resolve(e.data); };
+    w.postMessage({code, fnName, tests});
+  });
+}
+const short = s => s.length > 70 ? s.slice(0, 67) + '…' : s;
+/* Reusable editor + run/submit panel. cfg: {id, fn, starter, argNames, visible, hidden, keyPrefix} */
+function codingPanel(cfg){
+  let lang = store.get(cfg.keyPrefix + '.lang', 'js');
+  const key = () => `${cfg.keyPrefix}.src.${lang}`;
+  const el = h(`<div>
+    <div class="row" style="margin-bottom:8px"><label class="small">Language</label>
+      <select data-x="lang"><option value="js">JavaScript</option><option value="python">Python</option>
+        <option disabled>Pseudocode (answering comes later)</option><option disabled>Java (answering comes later)</option><option disabled>C++ (answering comes later)</option></select>
+      <span class="spacer"></span><button data-x="reset" class="small">Reset code</button></div>
+    <div class="editor"><div class="gut"></div><textarea spellcheck="false" aria-label="Code editor"></textarea></div>
+    <div class="row" style="margin-top:10px"><button data-x="run">▶ Run</button><button class="primary" data-x="submit">Submit</button><span data-x="status" class="small muted"></span></div>
+    <div data-x="results"></div></div>`);
+  const src = $('textarea', el), gut = $('.gut', el), X = n => $(`[data-x=${n}]`, el);
+  const sync = () => { gut.innerHTML = src.value.split('\n').map((_, i) => i + 1).join('<br>'); gut.scrollTop = src.scrollTop; };
+  const load = () => { X('lang').value = lang; src.value = store.get(key(), cfg.starter[lang]); sync(); };
+  src.addEventListener('input', () => { store.set(key(), src.value); sync(); });
+  src.addEventListener('scroll', () => gut.scrollTop = src.scrollTop);
+  src.addEventListener('keydown', e => { if (e.key === 'Tab'){ e.preventDefault(); src.setRangeText(lang === 'python' ? '    ' : '  ', src.selectionStart, src.selectionEnd, 'end'); src.dispatchEvent(new Event('input')); } });
+  X('lang').onchange = e => { lang = e.target.value; store.set(cfg.keyPrefix + '.lang', lang); load(); X('results').innerHTML = ''; };
+  X('reset').onclick = () => { if (confirm('Replace your code with the starter code?')){ src.value = cfg.starter[lang]; store.set(key(), src.value); sync(); } };
+  load();
+  const fmtArgs = t => cfg.argNames.map((n, i) => `${n} = ${esc(short(JSON.stringify(t.args[i])))}`).join(', ');
+  async function go(all){
+    const p = getP(cfg.id); p.attempts++; saveP();
+    if (lang === 'python'){ X('results').innerHTML = `<div class="fb info">🐍 In the real app, Python runs in your browser via <b>Pyodide</b> (loaded the first time you press Run). This offline prototype only runs JavaScript. Switch the language to try it.</div>`; return; }
+    const tests = all ? [...cfg.visible, ...cfg.hidden] : cfg.visible;
+    X('status').textContent = 'Running…';
+    const warn = /\.sort\s*\(/.test(src.value) ? '<div class="fb info">⚠️ Your code uses <span class="mono">.sort()</span>. The tests may pass, but try writing the algorithm yourself.</div>' : '';
+    const r = await runJS(src.value, cfg.fn.js, tests);
+    X('status').textContent = '';
+    if (r.fatal){ X('results').innerHTML = `<div class="fb err">❌ ${esc(r.fatal)}${stuckNote(cfg.id)}</div>`; return; }
+    const passed = r.results.filter(x => x.ok).length, allOk = passed === tests.length;
+    const rows = r.results.map((x, i) => {
+      const t = tests[i], hidden = i >= cfg.visible.length, H = '<span class="muted">hidden</span>';
+      return `<tr><td>${hidden ? `Hidden ${i - cfg.visible.length + 1}` : `Case ${i+1}`}</td>
+        <td class="mono">${hidden ? H : fmtArgs(t)}</td><td class="mono">${hidden ? H : esc(short(JSON.stringify(t.expected)))}</td>
+        <td class="mono">${x.error ? `<span style="color:var(--swp)">${esc(x.error)}</span>` : hidden ? H : esc(short(JSON.stringify(x.actual)))}${x.stdout ? `<div class="muted">stdout: ${esc(short(x.stdout))}</div>` : ''}</td>
+        <td class="${x.ok ? 'pass' : 'fail'}">${x.ok ? 'Pass' : 'Fail'}</td></tr>`;
+    }).join('');
+    if (all && allOk){ markDone(cfg.id); cfg.onSolved && cfg.onSolved(); }
+    X('results').innerHTML = warn + `<div class="fb ${allOk ? 'ok' : 'err'}">${allOk ? '✅' : '❌'} ${passed} / ${tests.length} test cases passed${all && allOk ? `. <b>Accepted</b>${hintUsage(cfg.id)}!` : allOk ? '. Now press <b>Submit</b> to run the hidden tests.' : '.' + stuckNote(cfg.id)}</div>
+      <table class="t res" style="margin-top:8px"><tr><th></th><th>Input</th><th>Expected</th><th>Output</th><th></th></tr>${rows}</table>`;
+  }
+  X('run').onclick = () => go(false);
+  X('submit').onclick = () => go(true);
+  return el;
+}
+
+/* ============ Router ============ */
+let cleanupFns = [];
+let keyHandler = null;
+function onCleanup(fn){ cleanupFns.push(fn); }
+function parseHash(){
+  const raw = location.hash.slice(1) || '/';
+  const [path, qs] = raw.split('?');
+  return {parts: path.split('/').filter(Boolean), query: new URLSearchParams(qs || '')};
+}
+function setNav(r){ $$('#nav a').forEach(a => a.classList.toggle('on', a.dataset.r === r)); $('#nav').classList.remove('open'); }
+function render(){
+  cleanupFns.forEach(f => f()); cleanupFns = []; keyHandler = null;
+  const {parts, query} = parseHash();
+  const app = $('#app'); app.innerHTML = ''; window.scrollTo(0, 0);
+  const r = parts[0];
+  if (r === 'topics'){ setNav('topics'); return viewTopics(app); }
+  if (r === 'topic'){
+    setNav('topics');
+    const topic = topicBySlug(parts[1]);
+    if (topic && topic.built) return viewTopic(app, topic, parts[2] || 'learn', query);
+    return viewTopics(app);
+  }
+  if (r === 'code'){
+    setNav('code');
+    const p = parts[1] && problemById(parts[1]);
+    return p ? viewProblem(app, p, parts[2] || 'description') : viewProblems(app, query);
+  }
+  if (r === 'progress'){ setNav('progress'); return viewProgress(app); }
+  setNav('home'); viewHome(app);
+}
+window.addEventListener('hashchange', render);
+document.addEventListener('keydown', e => { if (keyHandler) keyHandler(e); });
+
+/* ============ Home ============ */
+function viewHome(app){
+  app.innerHTML = `
+  <section class="hero">
+    <div>
+      <h1>See algorithms <em>think</em>.</h1>
+      <p>${APP_NAME} turns data structures and algorithms into something you can watch, trace by hand and code yourself. Free, in your browser, no sign-up.</p>
+      <div class="row" style="margin-top:22px"><button class="primary big" onclick="location.hash='#/topics'">Start learning →</button><button class="big" onclick="location.hash='#/code'">Try code exercises</button></div>
+      <div class="stats"><div><b>14</b>topics</div><div><b>5</b>languages</div><div><b>3-step</b>hints, no spoilers</div></div>
+    </div>
+    <div class="card"><div class="bars" id="heroBars"></div><div class="legend" style="margin-top:28px"><span><i style="background:var(--cmp)"></i>Comparing</span><span><i style="background:var(--swp)"></i>Swapping</span><span><i style="background:var(--ok)"></i>Sorted</span></div></div>
+  </section>
+
+  <section class="zz">
+    <div class="zz-text"><div class="step">1 · See it</div><h2>Watch it run, step by step.</h2><p>Play, pause or rewind any algorithm. Every step is animated and explained.</p></div>
+    <div class="zz-vis card" id="visBfs"></div>
+  </section>
+
+  <section class="zz rev">
+    <div class="zz-text"><div class="step">2 · Understand it</div><h2>Know <i>why</i> each step happens.</h2><p>The matching line of code lights up as you go, in Pseudocode, Python, Java, C++ or JavaScript.</p></div>
+    <div class="zz-vis card" id="visCode"></div>
+  </section>
+
+  <section class="zz">
+    <div class="zz-text"><div class="step">3 · Trace it by hand</div><h2>Practise like it's exam day.</h2><p>Write out passes, fill in tables and drag-and-drop trees. Your answers are checked instantly.</p></div>
+    <div class="zz-vis card" id="visBst"></div>
+  </section>
+
+  <section class="zz rev">
+    <div class="zz-text"><div class="step">4 · Code it</div><h2>Then write the real thing.</h2><p>Solve coding problems in your browser, with tests, hints that start subtle, and solutions when you need them.</p></div>
+    <div class="zz-vis card" id="visTests"></div>
+  </section>
+
+  <section class="cta"><h2>Ready to start?</h2><p class="muted">Pick a topic, or jump straight into a coding problem.</p>
+    <div class="row" style="justify-content:center;margin-top:14px"><button class="primary big" onclick="location.hash='#/topics'">Browse topics</button><button class="big" onclick="location.hash='#/code'">Code exercises</button></div></section>`;
+  animHeroBars($('#heroBars'));
+  animBfs($('#visBfs'));
+  animCode($('#visCode'));
+  animBst($('#visBst'));
+  animTests($('#visTests'));
+}
+function loop(fn, ms){ let t; const run = () => { const wait = fn(); t = setTimeout(run, wait || ms); }; t = setTimeout(run, 50); onCleanup(() => clearTimeout(t)); }
+function animHeroBars(el){
+  let steps = [], i = 0;
+  loop(() => {
+    if (i >= steps.length){ steps = bubbleSteps(randomArray(12, 5, 60)); i = 0; }
+    el.innerHTML = barsHTML(steps[i], false);
+    i++;
+    return i >= steps.length ? 1800 : 230;
+  }, 230);
+}
+function animBfs(el){
+  const P = {A:[170,35],B:[90,100],C:[250,100],D:[40,175],E:[135,175],F:[215,175],G:[300,175]};
+  const E = [['A','B'],['A','C'],['B','D'],['B','E'],['C','F'],['C','G'],['E','F']];
+  const adj = {}; Object.keys(P).forEach(k => adj[k] = []); E.forEach(([a, b]) => { adj[a].push(b); adj[b].push(a); });
+  Object.values(adj).forEach(l => l.sort());
+  const frames = []; const vis = new Set(['A']), q = ['A'], tree = [];
+  frames.push({cur:null, vis:[], q:['A'], tree:[], text:'Start at A. Put it in the queue.'});
+  while (q.length){
+    const u = q.shift(); const added = [];
+    adj[u].forEach(v => { if (!vis.has(v)){ vis.add(v); q.push(v); tree.push(u + v); added.push(v); } });
+    frames.push({cur:u, vis:[...vis].filter(x => !q.includes(x)), q:[...q], tree:[...tree], text:`Visit ${u}.${added.length ? ` Add neighbours ${added.join(', ')} to the queue.` : ' No new neighbours.'}`});
+  }
+  frames.push({cur:null, vis:Object.keys(P), q:[], tree:[...tree], text:'Done. Every node was reached level by level.'});
+  el.innerHTML = `<svg viewBox="0 0 340 210" width="100%" height="210"><g id="ge"></g><g id="gn"></g></svg>
+    <div class="row small" style="justify-content:space-between"><span id="gt"></span><span class="mono" id="gq"></span></div>`;
+  let i = 0;
+  loop(() => {
+    const f = frames[i % frames.length];
+    $('#ge', el).innerHTML = E.map(([a, b]) => `<line class="g-edge${f.tree.includes(a + b) || f.tree.includes(b + a) ? ' vis' : ''}" x1="${P[a][0]}" y1="${P[a][1]}" x2="${P[b][0]}" y2="${P[b][1]}"/>`).join('');
+    $('#gn', el).innerHTML = Object.entries(P).map(([k, [x, y]]) => `<g class="g-node${f.cur === k ? ' cur' : f.vis.includes(k) ? ' vis' : f.q.includes(k) ? ' q' : ''}"><circle cx="${x}" cy="${y}" r="17"/><text x="${x}" y="${y + 5}" text-anchor="middle">${k}</text></g>`).join('');
+    $('#gt', el).textContent = f.text;
+    $('#gq', el).textContent = `Queue: [${f.q.join(', ')}]`;
+    i++;
+    return i % frames.length === 0 ? 2200 : 1100;
+  }, 1100);
+}
+function animCode(el){
+  const steps = bubbleSteps([4, 2, 3, 1]), code = BUBBLE_CODE.pseudo;
+  el.innerHTML = `<div class="bars" style="height:110px;margin-bottom:28px" id="cb"></div><pre class="code" id="cc"></pre><div class="explain small" style="margin-top:10px;min-height:44px" id="ce"></div>`;
+  let i = 0;
+  loop(() => {
+    const s = steps[i % steps.length];
+    $('#cb', el).innerHTML = barsHTML(s, false);
+    $('#cc', el).innerHTML = code.lines.map((ln, k) => `<div class="ln${code.map[s.line] === k ? ' hl' : ''}"><span class="no">${k + 1}</span>${hl(ln, 'pseudo')}</div>`).join('');
+    $('#ce', el).textContent = s.exp.intuitive;
+    i++;
+    return i % steps.length === 0 ? 2200 : 1300;
+  }, 1300);
+}
+function animBst(el){
+  const vals = [8, 3, 10, 1, 6, 14, 4], par = bstExpected(vals);
+  const order = [...vals].sort((a, b) => a - b);
+  const depth = v => par[v] ? depth(par[v].p) + 1 : 0;
+  const pos = Object.fromEntries(vals.map(v => [v, [30 + order.indexOf(v) * 46, 30 + depth(v) * 52]]));
+  el.innerHTML = `<div class="row small"><span class="muted">Insert:</span><span class="mono">${vals.join(', ')}</span><span class="spacer"></span><span id="bok"></span></div>
+    <svg viewBox="0 0 340 200" width="100%" height="200">
+      ${vals.filter(v => par[v]).map(v => `<line class="b-edge" data-v="${v}" x1="${pos[par[v].p][0]}" y1="${pos[par[v].p][1]}" x2="${pos[v][0]}" y2="${pos[v][1]}"/>`).join('')}
+      ${vals.map(v => `<g class="b-node" data-v="${v}"><circle cx="${pos[v][0]}" cy="${pos[v][1]}" r="16"/><text x="${pos[v][0]}" y="${pos[v][1] + 5}" text-anchor="middle">${v}</text></g>`).join('')}
+    </svg><div class="explain small" id="bt" style="min-height:44px"></div>`;
+  const path = v => { const out = []; let cur = vals[0]; while (cur !== v){ const go = v < cur ? 'left' : 'right'; out.push(`${v} ${v < cur ? '<' : '>'} ${cur} → ${go}`); const next = vals.find(x => par[x] && par[x].p === cur && par[x].side === go); cur = next; } return out; };
+  let i = 0;
+  loop(() => {
+    const k = i % (vals.length + 1);
+    if (k === 0){ $$('.b-node,.b-edge', el).forEach(n => n.classList.remove('show', 'new')); $('#bok', el).innerHTML = ''; }
+    if (k < vals.length){
+      const v = vals[k];
+      $$('.b-node', el).forEach(n => n.classList.remove('new'));
+      $$(`[data-v="${v}"]`, el).forEach(n => n.classList.add('show'));
+      $(`.b-node[data-v="${v}"]`, el).classList.add('new');
+      $('#bt', el).textContent = k === 0 ? `Insert ${v}: the tree is empty, so ${v} becomes the root.` : `Insert ${v}: ${path(v).join(', ')}.`;
+    } else { $$('.b-node', el).forEach(n => n.classList.remove('new')); $('#bok', el).innerHTML = '<span class="badge done">✓ Checked: correct tree</span>'; $('#bt', el).textContent = 'Your drawing is compared by structure, not by position.'; }
+    i++;
+    return k === vals.length ? 2600 : 1200;
+  }, 1200);
+}
+function animTests(el){
+  el.innerHTML = `<pre class="code">${PROBLEMS[0].solution.js.lines.slice(0, 8).map((ln, k) => `<div class="ln"><span class="no">${k + 1}</span>${hl(ln, 'js')}</div>`).join('')}</pre>
+    <div style="margin-top:10px" id="tr">${['nums = [2,7,11,15], target = 9', 'nums = [3,2,4], target = 6', 'nums = [3,3], target = 6', 'Hidden case 1', 'Hidden case 2'].map(t => `<div class="test-row"><span class="mono">${t}</span><span class="st">…</span></div>`).join('')}</div>
+    <div id="tok" style="margin-top:8px;min-height:26px"></div>`;
+  const rows = $$('.test-row', el); let i = 0;
+  loop(() => {
+    const k = i % (rows.length + 2);
+    if (k === 0){ rows.forEach(r => { r.classList.remove('pass'); $('.st', r).textContent = '…'; }); $('#tok', el).innerHTML = ''; }
+    else if (k <= rows.length){ rows[k - 1].classList.add('pass'); $('.st', rows[k - 1]).textContent = '✓ Pass'; }
+    else $('#tok', el).innerHTML = '<span class="badge done">Accepted · 5 / 5 test cases passed</span>';
+    i++;
+    return k === rows.length + 1 ? 2600 : 600;
+  }, 600);
+}
+
+/* ============ Topics ============ */
+function topicStatus(slug){
+  const ex = REQUIRED[slug]; if (!ex) return null;
+  const done = ex.filter(id => peekP(id).done).length;
+  const started = ex.some(id => { const p = peekP(id); return p.attempts || p.hints; });
+  if (done === ex.length) return ['done', 'Completed'];
+  if (done || started) return ['prog', `In progress ${done}/${ex.length}`];
+  return ['', 'Not started'];
+}
+function viewTopics(app){
+  app.innerHTML = `<h1>Topics</h1><p class="muted">Each topic has <b>Learn</b>, <b>Visualize</b> and <b>Practice</b> (written and coding exercises with hints).</p>`;
+  [...new Set(TOPICS.map(t => t.cat))].forEach(cat => {
+    app.append(h(`<div class="cat">${cat}</div>`));
+    const grid = h('<div class="grid"></div>');
+    TOPICS.filter(t => t.cat === cat).forEach(t => {
+      const st = topicStatus(t.slug);
+      grid.append(h(`<a class="card topic${t.built ? '' : ' off'}" href="#/topic/${t.slug}/${t.built === 'partial' ? 'practice' : 'learn'}">
+        <div class="row"><b>${t.name}</b><span class="spacer"></span><span class="diff-${t.diff} small">${t.diff}</span></div>
+        <div class="small muted" style="margin:6px 0 10px">${t.desc}</div>
+        ${t.built ? `<span class="badge ${st[0]}">${st[1]}</span>${t.built === 'partial' ? ' <span class="badge acc">Drawing exercise only</span>' : ''}` : '<span class="badge">Not in prototype</span>'}
+      </a>`));
+    });
+    app.append(grid);
+  });
+}
+function viewTopic(app, topic, tab, query){
+  const tabs = [['learn','Learn'],['visualize','Visualize'],['practice','Practice']];
+  app.append(h(`<div class="topic-head">
+    <div><div class="small muted"><a href="#/topics">Topics</a> / ${topic.cat}</div>
+      <div class="row"><h1 style="margin:4px 0 0">${topic.name}</h1><span class="diff-${topic.diff} small">${topic.diff}</span></div></div>
+    <div class="depth"><span class="small muted">Explanation depth</span>
+      <div class="seg" id="depthSeg"><button data-d="formal" class="${state.depth === 'formal' ? 'on' : ''}" title="Invariants, proofs, complexity derivations">Formal</button><button data-d="intuitive" class="${state.depth === 'intuitive' ? 'on' : ''}" title="Plain language and analogies">Intuitive</button></div></div>
+  </div>`));
+  $$('#depthSeg button', app).forEach(b => b.onclick = () => { state.depth = b.dataset.d; store.set('depth', state.depth); render(); });
+  app.append(h(`<nav class="tabs">${tabs.map(([id, label]) => `<a href="#/topic/${topic.slug}/${id}" class="${id===tab?'on':''}">${label}</a>`).join('')}</nav>`));
+  const body = h('<div></div>'); app.append(body);
+  if (topic.slug === 'bubble-sort'){
+    if (tab === 'learn') return learnBubble(body);
+    if (tab === 'visualize') return visualizeBubble(body, query);
+    return practice(body, topic, query, BUBBLE_EXERCISES());
+  }
+  if (topic.slug === 'bst'){
+    if (tab === 'practice') return practice(body, topic, query, BST_EXERCISES());
+    body.append(h(`<div class="card muted">This tab is not built for BST in the prototype. See <a href="#/topic/bubble-sort/${tab}">Bubble Sort → ${tab}</a> for the full version, or open <a href="#/topic/bst/practice">Practice</a> to try the drawing editor.</div>`));
+  }
+}
+function learnBubble(body){
+  const left = h(`<div class="card"><h3>Overview <span class="badge acc">${state.depth === 'formal' ? 'Formal' : 'Intuitive'}</span></h3>${BUBBLE_LEARN[state.depth]}</div>`);
+  const right = h(`<div style="display:flex;flex-direction:column;gap:16px">
+    <div class="card"><h3>Complexity</h3>
+    <table class="t"><tr><th>Best</th><th>Average</th><th>Worst</th><th>Space</th><th>Stable</th></tr>
+    <tr><td>O(n)</td><td>O(n²)</td><td>O(n²)</td><td>O(1)</td><td>Yes</td></tr></table></div>
+    <div class="card" id="cv"><h3>Code</h3></div>
+    <div class="card"><h3>Practise this</h3><p class="small muted" style="margin:0 0 8px">Related code exercises:</p>
+      ${PROBLEMS.filter(p => p.tags.includes('bubble-sort')).map(p => `<a href="#/code/${p.id}">${p.title}</a> <span class="diff-${p.diff} small">${p.diff}</span>`).join('<br>')}</div></div>`);
+  $('#cv', right).append(codeView(BUBBLE_CODE).el);
+  const g = h('<div class="two"></div>'); g.append(left, right); body.append(g);
+}
+
+/* ============ Visualizer ============ */
+let viz = null;
+function visualizeBubble(body, query){
+  const qInput = query.get('input');
+  const parsed = parseArray(qInput || (viz && viz.input.join(',')) || '5,1,4,2,8,3');
+  const arr = parsed.ok ? parsed.arr : [5,1,4,2,8,3];
+  if (!viz || viz.input.join(',') !== arr.join(',')) viz = {input: arr, steps: bubbleSteps(arr), idx: 0, playing: false, speed: 5};
+  viz.playing = false;
+  const g = h(`<div class="two">
+    <div class="card">
+      <div class="row"><label class="small">Input</label><input id="inp" value="${viz.input.join(', ')}" style="width:220px">
+        <button id="apply">Apply</button><button id="rand">🎲 Random</button><span id="inErr" class="small" style="color:var(--swp)"></span></div>
+      <div style="height:30px"></div>
+      <div class="bars" id="bars"></div>
+      <div class="legend"><span><i style="background:var(--bar)"></i>Unsorted</span><span><i style="background:var(--cmp)"></i>Comparing</span><span><i style="background:var(--swp)"></i>Swapping</span><span><i style="background:var(--ok)"></i>In final place</span></div>
+      <div class="row" style="margin-top:16px">
+        <button id="reset" title="Reset">⏮</button><button id="back" title="Step back (←)">◀</button>
+        <button id="play" class="primary" title="Play / pause (Space)" style="min-width:80px">▶ Play</button>
+        <button id="fwd" title="Step forward (→)">▶|</button>
+        <span class="small muted" style="margin-left:8px">Speed</span><input type="range" id="speed" min="1" max="10" value="${viz.speed}">
+        <span class="spacer"></span><span class="small muted" id="stepNo"></span>
+      </div>
+      <div class="small muted" style="margin-top:8px">Keyboard: <span class="kbd">Space</span> play/pause · <span class="kbd">←</span> <span class="kbd">→</span> step</div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <div class="card"><h3>What's happening <span class="badge acc">${state.depth === 'formal' ? 'Formal' : 'Intuitive'}</span></h3><div class="explain" id="exp"></div>
+        <div class="counters" style="margin-top:8px" id="cnt"></div></div>
+      <div class="card" id="cvbox"><h3>Code <span class="small muted">(current line highlighted)</span></h3></div>
+    </div></div>`);
+  body.append(g);
+  const cv = codeView(BUBBLE_CODE); $('#cvbox', g).append(cv.el);
+  let timer = null;
+  function show(){
+    const s = viz.steps[viz.idx];
+    $('#bars', g).innerHTML = barsHTML(s);
+    $('#exp', g).textContent = s.exp[state.depth];
+    $('#cnt', g).innerHTML = `<span>Comparisons: <b>${s.counters.comparisons}</b></span><span>Swaps: <b>${s.counters.swaps}</b></span>`;
+    $('#stepNo', g).textContent = `Step ${viz.idx + 1} / ${viz.steps.length}`;
+    $('#play', g).textContent = viz.playing ? '⏸ Pause' : '▶ Play';
+    cv.highlight(s.line);
+  }
+  const delay = () => 1100 - viz.speed * 100;
+  function stop(){ viz.playing = false; clearTimeout(timer); show(); }
+  function tick(){ if (viz.idx < viz.steps.length - 1){ viz.idx++; show(); timer = setTimeout(tick, delay()); } else stop(); }
+  function play(){ if (viz.idx >= viz.steps.length - 1) viz.idx = 0; viz.playing = true; show(); timer = setTimeout(tick, delay()); }
+  const toggle = () => viz.playing ? stop() : play();
+  const step = d => { stop(); viz.idx = Math.min(viz.steps.length - 1, Math.max(0, viz.idx + d)); show(); };
+  $('#play', g).onclick = toggle;
+  $('#fwd', g).onclick = () => step(1);
+  $('#back', g).onclick = () => step(-1);
+  $('#reset', g).onclick = () => { stop(); viz.idx = 0; show(); };
+  $('#speed', g).oninput = e => viz.speed = +e.target.value;
+  function load(a){
+    stop(); viz = {input: a, steps: bubbleSteps(a), idx: 0, playing: false, speed: viz.speed};
+    history.replaceState(null, '', `#/topic/bubble-sort/visualize?input=${a.join(',')}`);
+    $('#inp', g).value = a.join(', '); show();
+  }
+  $('#apply', g).onclick = () => { const p = parseArray($('#inp', g).value); $('#inErr', g).textContent = p.ok ? '' : p.error; if (p.ok) load(p.arr); };
+  $('#inp', g).onkeydown = e => { if (e.key === 'Enter') $('#apply', g).click(); };
+  $('#rand', g).onclick = () => { $('#inErr', g).textContent = ''; load(randomArray(8, 1, 40)); };
+  if (qInput && !parsed.ok) $('#inErr', g).textContent = parsed.error;
+  keyHandler = e => {
+    if (['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)) return;
+    if (e.code === 'Space'){ e.preventDefault(); toggle(); }
+    else if (e.key === 'ArrowRight'){ e.preventDefault(); step(1); }
+    else if (e.key === 'ArrowLeft'){ e.preventDefault(); step(-1); }
+  };
+  onCleanup(() => clearTimeout(timer));
+  show();
+}
+function parseArray(str){
+  const parts = str.split(/[\s,]+/).filter(Boolean);
+  if (parts.length < 2) return {ok:false, error:'Enter at least 2 numbers.'};
+  if (parts.length > 16) return {ok:false, error:'Use at most 16 numbers.'};
+  const arr = parts.map(Number);
+  if (arr.some(v => !Number.isInteger(v) || v < 1 || v > 99)) return {ok:false, error:'Use whole numbers from 1 to 99.'};
+  return {ok:true, arr};
+}
+function randomArray(n, lo, hi){ const s = new Set(); while (s.size < n) s.add(lo + Math.floor(Math.random() * (hi - lo + 1))); return [...s]; }
+
+/* ============ Topic practice ============ */
+function practice(body, topic, query, exercises){
+  const visible = exercises.filter(e => !e.depth || e.depth === state.depth);
+  const cur = visible.find(e => e.id === query.get('ex')) || visible[0];
+  const hiddenCount = exercises.length - visible.length;
+  const lay = h(`<div class="layout-practice"><div class="card"><h4>Exercises</h4><div class="exlist"></div>
+    ${hiddenCount ? `<p class="small muted" style="margin-top:12px">${hiddenCount} more exercise${hiddenCount > 1 ? 's appear' : ' appears'} in <b>Formal</b> depth.</p>` : ''}</div><div class="card" id="exbody"></div></div>`);
+  $('.exlist', lay).innerHTML = visible.map(e => {
+    const p = peekP(e.id);
+    return `<a href="#/topic/${topic.slug}/practice?ex=${e.id}" class="${e === cur ? 'on' : ''}">
+      <div class="small muted">${e.kind}${e.depth ? ' · Formal' : ''}</div><div>${e.title}</div>
+      <div>${p.done ? `<span class="badge done">✓ Done${p.hints ? ` · ${p.hints} hint${p.hints>1?'s':''}` : ''}</span>` : p.attempts ? '<span class="badge prog">Attempted</span>' : ''}</div></a>`;
+  }).join('');
+  body.append(lay);
+  cur.mount($('#exbody', lay));
+}
+function BUBBLE_EXERCISES(){ return [
+  {id:'bs-invariant', kind:'Written · Concept check', title:'Outer loop invariant', depth:'formal', mount: mountInvariant},
+  {id:'bs-stages', kind:'Written · Stage writing', title:'Write each pass', mount: mountStages},
+  {id:'bs-table', kind:'Written · Table', title:'Sorting complexity table', mount: mountTable},
+  {id:'bs-code', kind:'Coding', title:'Implement bubble sort', mount: mountBubbleCode},
+]; }
+function mountStages(el){
+  const ID = 'bs-stages';
+  let input = store.get('ex.stages.input', [5, 1, 4, 2, 8]);
+  const draw = () => {
+    const {out, swapsPerPass} = bubblePasses(input);
+    el.innerHTML = `<div class="small muted">Written · Stage writing</div><h2>Write each pass</h2>
+      <p>Run bubble sort <b>by hand</b> on <b class="mono">[${input.join(', ')}]</b>. Write the array after <b>each</b> pass. Do all ${input.length - 1} passes (ignore the early exit).</p>
+      <div id="rows"></div>
+      <div class="row" style="margin-top:12px"><button class="primary" id="check">Check</button><button id="newArr">🎲 New array</button></div>
+      <div id="fb"></div><div id="hints"></div>`;
+    $('#rows', el).innerHTML = out.map((_, r) => `<div class="stage-row"><label>Pass ${r+1}</label>${input.map((_, c) => `<input data-r="${r}" data-c="${c}" inputmode="numeric" aria-label="Pass ${r+1}, position ${c+1}">`).join('')}</div>`).join('');
+    $('#hints', el).append(hintsBox(ID, [
+      {text: 'In one pass you walk through the array once, looking at <b>two neighbours at a time</b>.'},
+      {text: 'Compare positions 1–2, then 2–3, then 3–4 … and swap whenever the left value is bigger. After pass 1 the largest value has reached the end.', depth:'intuitive'},
+      {text: 'Use the invariant: after pass k, the last k positions hold the k largest values in sorted order. Each pass only needs to go up to position n − k + 1.', depth:'formal'},
+      {text: () => `Pass 1 makes these swaps: <span class="mono">${swapsPerPass[0].join(', ') || 'none'}</span>, giving <span class="mono">[${out[0].join(', ')}]</span>. Now do the same for the next passes.`},
+    ], {onSolution: () => {
+      $$('#rows input', el).forEach(i => { i.value = out[+i.dataset.r][+i.dataset.c]; i.className = 'good'; });
+      $('#fb', el).innerHTML = `<div class="fb info"><b>Solution.</b> ${out.map((row, r) => `Pass ${r+1}: swaps ${swapsPerPass[r].join(', ') || 'none'} → [${row.join(', ')}]`).join('<br>')}</div>`;
+    }}).el);
+    $('#newArr', el).onclick = () => { input = randomArray(5, 1, 20); store.set('ex.stages.input', input); draw(); };
+    $('#check', el).onclick = () => {
+      const p = getP(ID); p.attempts++; saveP();
+      let firstBad = -1;
+      $$('#rows input', el).forEach(i => {
+        const r = +i.dataset.r, c = +i.dataset.c, ok = i.value.trim() !== '' && +i.value === out[r][c];
+        i.className = i.value.trim() === '' ? '' : ok ? 'good' : 'bad';
+        if (!ok && firstBad < 0) firstBad = r;
+      });
+      if (firstBad < 0){ markDone(ID); $('#fb', el).innerHTML = `<div class="fb ok">✅ All passes correct${hintUsage(ID)}.</div>`; return; }
+      const prev = firstBad === 0 ? input : out[firstBad - 1];
+      $('#fb', el).innerHTML = `<div class="fb err">❌ <b>Pass ${firstBad+1}</b> is not right yet (wrong cells are marked). Start from <span class="mono">[${prev.join(', ')}]</span> and compare neighbours from the left, up to position ${input.length - firstBad}.${stuckNote(ID)}</div>`;
+    };
+  };
+  draw();
+}
+function mountTable(el){
+  const ID = 'bs-table';
+  const OPTS = ['O(1)', 'O(log n)', 'O(n)', 'O(n log n)', 'O(n²)'];
+  const COLS = ['Best', 'Average', 'Worst', 'Space', 'Stable'];
+  const ANS = {
+    'Bubble':['O(n)','O(n²)','O(n²)','O(1)','Yes'], 'Selection':['O(n²)','O(n²)','O(n²)','O(1)','No'], 'Insertion':['O(n)','O(n²)','O(n²)','O(1)','Yes'],
+    'Merge':['O(n log n)','O(n log n)','O(n log n)','O(n)','Yes'], 'Quick':['O(n log n)','O(n log n)','O(n²)','O(log n)','No'],
+  };
+  const WHY = {
+    'Selection': 'Selection sort always scans the whole unsorted part to find the minimum, even if the array is sorted, and its long-distance swaps can reorder equal values.',
+    'Insertion': 'Insertion sort on sorted input does one comparison per element (O(n)); it only shifts larger values, so equal values keep their order.',
+    'Merge': 'Merge sort always splits in half (log n levels) and does O(n) work per level, and it needs a temporary array for merging.',
+    'Quick': 'Quick sort is O(n log n) on average, but a bad pivot each time gives O(n²). The recursion stack uses O(log n) on average. Partitioning can reorder equal values.',
+  };
+  el.innerHTML = `<div class="small muted">Written · Table</div><h2>Sorting complexity table</h2>
+    <p>Fill in the table. The Bubble row is done as an example.</p>
+    <table class="t"><tr><th>Algorithm</th>${COLS.map(c => `<th>${c}</th>`).join('')}</tr>
+    ${Object.entries(ANS).map(([alg, row]) => `<tr><td><b>${alg}</b></td>${row.map((v, i) => alg === 'Bubble' ? `<td class="muted">${v}</td>` :
+      `<td><select data-a="${alg}" data-i="${i}"><option value="">—</option>${(i === 4 ? ['Yes', 'No'] : OPTS).map(o => `<option>${o}</option>`).join('')}</select></td>`).join('')}</tr>`).join('')}
+    </table>
+    <div class="row" style="margin-top:12px"><button class="primary" id="check">Check</button></div><div id="fb"></div><div id="hints"></div>`;
+  $('#hints', el).append(hintsBox(ID, [
+    {text: 'Think about what each algorithm does on an input that is <b>already sorted</b>, and whether it ever needs a second array.'},
+    {text: 'Algorithms that split the array in half each time usually have a <b>log n</b> factor. Merge sort needs an extra array to merge into.'},
+    {text: 'Selection sort and quick sort are the two <b>unstable</b> ones here. Insertion sort has the same best case as bubble sort.'},
+  ], {onSolution: () => { $$('select', el).forEach(s => { s.value = ANS[s.dataset.a][+s.dataset.i]; s.className = 'good'; }); $('#fb', el).innerHTML = `<div class="fb info"><b>Solution filled in.</b> ${Object.values(WHY).join(' ')}</div>`; }}).el);
+  $('#check', el).onclick = () => {
+    const p = getP(ID); p.attempts++; saveP();
+    let wrong = 0, first = null;
+    $$('select', el).forEach(s => { const ok = s.value === ANS[s.dataset.a][+s.dataset.i]; s.className = ok ? 'good' : 'bad'; if (!ok){ wrong++; if (!first) first = s; } });
+    if (!wrong){ markDone(ID); $('#fb', el).innerHTML = `<div class="fb ok">✅ Table is correct${hintUsage(ID)}.</div>`; return; }
+    const alg = first.dataset.a, col = COLS[+first.dataset.i];
+    $('#fb', el).innerHTML = `<div class="fb err">❌ ${wrong} cell${wrong > 1 ? 's are' : ' is'} wrong or empty. First one: <b>${alg} · ${col}</b>. ${first.value ? `Correct: <b>${ANS[alg][+first.dataset.i]}</b>. ${WHY[alg]}` : 'It is still empty.'}${stuckNote(ID)}</div>`;
+  };
+}
+function mountInvariant(el){
+  const ID = 'bs-invariant';
+  const opts = [['The first k elements are sorted.', false], ['The last k positions hold the k largest elements, in sorted order.', true], ['The array has at most n − k inversions.', false], ['The smallest element is at position k.', false]];
+  el.innerHTML = `<div class="small muted">Written · Concept check · Formal</div><h2>Outer loop invariant</h2>
+    <p>Which statement is true after pass k of bubble sort, for every input?</p>
+    <div class="mcq">${opts.map(([t], i) => `<label><input type="radio" name="inv" value="${i}"> ${t}</label>`).join('')}</div>
+    <div class="row" style="margin-top:8px"><button class="primary" id="check">Check</button></div><div id="fb"></div><div id="hints"></div>`;
+  $('#hints', el).append(hintsBox(ID, [
+    {text: 'Watch the Visualize tab: which part of the array turns green first?'},
+    {text: 'Each pass carries the maximum of the unsorted part to the end of that part.'},
+  ], {onSolution: () => { $$('.mcq label', el)[1].className = 'good'; }}).el);
+  $('#check', el).onclick = () => {
+    const sel = $('input[name=inv]:checked', el); if (!sel) return;
+    const p = getP(ID); p.attempts++; saveP();
+    $$('.mcq label', el).forEach(l => l.className = '');
+    const ok = opts[+sel.value][1];
+    sel.parentElement.className = ok ? 'good' : 'bad';
+    if (ok){ markDone(ID); $('#fb', el).innerHTML = `<div class="fb ok">✅ Correct${hintUsage(ID)}. Pass k moves max(A[1..n−k+1]) into position n−k+1, extending the sorted suffix by one.</div>`; }
+    else $('#fb', el).innerHTML = `<div class="fb err">❌ Not always true. Try a counterexample: run the visualizer on [3, 1, 2] and check the statement after pass 1.${stuckNote(ID)}</div>`;
+  };
+}
+function mountBubbleCode(el){
+  const ID = 'bs-code';
+  el.innerHTML = `<div class="small muted">Coding</div><h2>Implement bubble sort</h2>
+    <p>Write <span class="mono">bubbleSort(arr)</span> that sorts an array of numbers in ascending order and returns it.</p>
+    <p class="small muted">Example: <span class="mono">bubbleSort([5, 1, 4, 2, 8]) → [1, 2, 4, 5, 8]</span></p><div id="panel"></div><div id="hints"></div>
+    <div class="hints"><div class="row"><b>Reference solution</b><span class="small muted">Shown in all 5 languages.</span></div>
+      <div class="row" style="margin-top:6px"><button id="showSol">Show reference solution</button></div><div id="sol"></div></div>`;
+  const big = Array.from({length:300}, (_, i) => (i * 7919) % 1000);
+  $('#panel', el).append(codingPanel({
+    id: ID, keyPrefix: 'ex.bscode', fn: {js: 'bubbleSort', python: 'bubble_sort'}, argNames: ['arr'],
+    starter: {js: `function bubbleSort(arr) {\n  // Sort arr in ascending order and return it.\n  // Don't use arr.sort(): write the algorithm yourself!\n\n  return arr;\n}\n`, python: `def bubble_sort(arr):\n    # Sort arr in ascending order and return it.\n    return arr\n`},
+    visible: [{args:[[5,1,4,2,8]], expected:[1,2,4,5,8]}, {args:[[]], expected:[]}, {args:[[3,3,1]], expected:[1,3,3]}],
+    hidden: [{args:[[1]], expected:[1]}, {args:[[9,8,7,6,5,4,3,2,1]], expected:[1,2,3,4,5,6,7,8,9]}, {args:[[-2,0,-5,7]], expected:[-5,-2,0,7]}, {args:[[2,1,2,1,2,1]], expected:[1,1,1,2,2,2]}, {args:[big], expected:[...big].sort((a, b) => a - b)}],
+  }));
+  $('#hints', el).append(hintsBox(ID, [
+    {text: 'Imagine the largest value as a bubble. How could it reach the end of the array using only swaps between <b>neighbours</b>?'},
+    {text: 'Use two nested loops. The inner loop compares <span class="mono">arr[j]</span> with <span class="mono">arr[j + 1]</span> and swaps them if they are out of order. Each pass puts one more value in its final place.', depth:'intuitive'},
+    {text: 'Inner loop invariant: before comparing at j, arr[j] is the maximum of arr[0..j]. After pass i, the last i + 1 positions are final, so the inner loop only needs to go up to n − 2 − i.', depth:'formal'},
+    {text: `Here is the structure, fill in the body:<pre class="code"><div class="ln">for (let i = 0; i &lt; arr.length - 1; i++) {</div><div class="ln">  for (let j = 0; j &lt; arr.length - 1 - i; j++) {</div><div class="ln">    // if arr[j] and arr[j + 1] are out of order, swap them</div><div class="ln">  }</div><div class="ln">}</div></pre>`},
+  ]).el);
+  const showSolution = () => { $('#sol', el).innerHTML = ''; $('#sol', el).append(codeView(BUBBLE_CODE).el); $('#sol', el).append(h(`<div class="fb info"><b>How it works.</b> The outer loop runs one pass per position. The inner loop swaps neighbours that are out of order, so the largest remaining value ends up at the end. The <span class="mono">swapped</span> flag stops early when a pass makes no swap, which makes sorted input O(n).</div>`)); $('#showSol', el).style.display = 'none'; };
+  $('#showSol', el).onclick = () => { const p = getP(ID); if (!p.attempts && !confirm("You haven't tried yet. Show the solution anyway?")) return; p.solution = true; saveP(); showSolution(); };
+  if (peekP(ID).solution) showSolution();
+}
+
+/* ============ Code exercises (problem bank) ============ */
+function probStatus(p){ const s = peekP('cp-' + p.id); return s.done ? 'solved' : s.attempts ? 'attempted' : 'todo'; }
+function viewProblems(app, query){
+  const f = {diff: query.get('diff') || '', topic: query.get('topic') || '', status: query.get('status') || ''};
+  const solved = PROBLEMS.filter(p => probStatus(p) === 'solved').length;
+  const topicOpts = [...new Set(PROBLEMS.flatMap(p => p.tags))].map(topicBySlug).filter(Boolean);
+  app.innerHTML = `<div class="row"><div><h1>Code Exercises</h1><p class="muted" style="margin:0">Interview-style problems. Solve them in JavaScript or Python, right in your browser.</p></div>
+      <span class="spacer"></span><span class="badge done" style="font-size:14px">${solved} / ${PROBLEMS.length} solved</span></div>
+    <div class="row" style="margin:18px 0 10px">
+      <select id="fd"><option value="">All difficulties</option><option>Easy</option><option>Medium</option><option>Hard</option></select>
+      <select id="ft"><option value="">All topics</option>${topicOpts.map(t => `<option value="${t.slug}">${t.name}</option>`).join('')}</select>
+      <select id="fs"><option value="">Any status</option><option value="todo">To do</option><option value="attempted">Attempted</option><option value="solved">Solved</option></select>
+    </div>
+    <div class="card" style="padding:0"><table class="list"><tr><th style="width:60px">Status</th><th>Title</th><th>Difficulty</th><th>Topics</th></tr>
+    ${PROBLEMS.filter(p => (!f.diff || p.diff === f.diff) && (!f.topic || p.tags.includes(f.topic)) && (!f.status || probStatus(p) === f.status)).map(p => {
+      const st = probStatus(p);
+      return `<tr><td>${st === 'solved' ? '<span style="color:var(--ok)">✓</span>' : st === 'attempted' ? '<span style="color:var(--medium)">◐</span>' : ''}</td>
+        <td><a href="#/code/${p.id}">${p.num}. ${p.title}</a></td><td class="diff-${p.diff}">${p.diff}</td>
+        <td>${p.tagNames.map(t => `<span class="badge">${t}</span>`).join(' ')}</td></tr>`;
+    }).join('') || '<tr><td colspan="4" class="muted">No problems match these filters.</td></tr>'}</table></div>`;
+  $('#fd').value = f.diff; $('#ft').value = f.topic; $('#fs').value = f.status;
+  const upd = () => { const q = new URLSearchParams(); if ($('#fd').value) q.set('diff', $('#fd').value); if ($('#ft').value) q.set('topic', $('#ft').value); if ($('#fs').value) q.set('status', $('#fs').value); location.hash = '#/code' + (q.toString() ? '?' + q : ''); };
+  ['#fd', '#ft', '#fs'].forEach(s => $(s).onchange = upd);
+}
+function viewProblem(app, p, tab){
+  const ID = 'cp-' + p.id;
+  const related = p.tags.map(topicBySlug).filter(Boolean);
+  const lay = h(`<div class="problem">
+    <div class="card">
+      <div class="small muted"><a href="#/code">Code Exercises</a></div>
+      <div class="row" style="margin-top:4px"><h2 style="margin:0">${p.num}. ${p.title}</h2>${peekP(ID).done ? '<span class="badge done">✓ Solved</span>' : ''}</div>
+      <div class="row" style="margin-top:6px"><span class="diff-${p.diff} small">${p.diff}</span>${p.tagNames.map(t => `<span class="badge">${t}</span>`).join('')}</div>
+      <nav class="tabs">${[['description', 'Description'], ['hints', 'Hints'], ['solution', 'Solution']].map(([id, l]) => `<a href="#/code/${p.id}/${id}" class="${tab === id ? 'on' : ''}">${l}</a>`).join('')}</nav>
+      <div id="left"></div>
+    </div>
+    <div class="card"><div id="panel"></div></div></div>`);
+  app.append(lay);
+  const left = $('#left', lay);
+  if (tab === 'hints'){
+    left.append(h('<p class="small muted" style="margin:0">Hints go from a gentle nudge to almost the answer. Reveal them one at a time, only when you need them.</p>'));
+    left.append(hintsBox(ID, p.hints, {onSolution: () => location.hash = `#/code/${p.id}/solution`, solutionLabel: 'Go to solution'}).el);
+  } else if (tab === 'solution'){
+    const show = () => {
+      left.innerHTML = `<p>${p.explain}</p><p class="small"><b>Complexity:</b> ${p.complexity}</p>`;
+      left.append(codeView(p.solution).el);
+      left.append(h('<p class="small muted">Pseudocode, Java and C++ are shown for reading. Answers can be written in JavaScript or Python.</p>'));
+    };
+    if (peekP(ID).solution || peekP(ID).done) show();
+    else {
+      left.innerHTML = `<div class="fb info">The solution is hidden so you can try first.${peekP(ID).attempts ? '' : " You haven't run any code yet."} Have you tried the <a href="#/code/${p.id}/hints">hints</a>?</div><button id="reveal" style="margin-top:10px">Reveal solution</button>`;
+      $('#reveal', left).onclick = () => { if (!peekP(ID).attempts && !confirm("You haven't tried yet. Show the solution anyway?")) return; getP(ID).solution = true; saveP(); show(); };
+    }
+  } else {
+    left.innerHTML = `${p.statement}
+      ${p.examples.map(([i, o, e], k) => `<div class="ex"><b>Example ${k + 1}</b><div class="mono">Input: ${esc(i)}<br>Output: ${esc(o)}${e ? `<br><span class="muted">Explanation: ${esc(e)}</span>` : ''}</div></div>`).join('')}
+      <b class="small">Constraints</b><ul class="small">${p.constraints.map(c => `<li>${c}</li>`).join('')}</ul>
+      ${related.length ? `<p class="small muted">Learn the idea first: ${related.map(t => t.built ? `<a href="#/topic/${t.slug}/learn">${t.name}</a>` : `${t.name} <span class="badge">not in prototype</span>`).join(', ')}</p>` : ''}`;
+  }
+  $('#panel', lay).append(codingPanel({id: ID, keyPrefix: 'cp.' + p.id, fn: p.fn, starter: p.starter, argNames: p.argNames, visible: p.visible, hidden: p.hidden}));
+}
+
+/* ============ BST drawing exercise ============ */
+function BST_EXERCISES(){ return [{id:'bst-draw', kind:'Written · Drawing', title:'Draw the BST after insertions', mount: mountBstDraw}]; }
+const BST_INSERTS = [8, 3, 10, 1, 6, 14, 4];
+function bstExpected(vals){
+  const root = {v: vals[0], l: null, r: null}, parent = {[vals[0]]: null};
+  for (const v of vals.slice(1)){
+    let cur = root;
+    for (;;){
+      const side = v < cur.v ? 'l' : 'r';
+      if (!cur[side]){ cur[side] = {v, l: null, r: null}; parent[v] = {p: cur.v, side: side === 'l' ? 'left' : 'right'}; break; }
+      cur = cur[side];
+    }
+  }
+  return parent;
+}
+function mountBstDraw(el){
+  const ID = 'bst-draw';
+  el.innerHTML = `<div class="small muted">Written · Drawing</div><h2>Draw the BST after insertions</h2>
+    <p>Start with an empty binary search tree and insert, in this order: <b class="mono">${BST_INSERTS.join(', ')}</b>. Draw the final tree.</p>
+    <p class="small muted">Drag <b>Tree node</b> from the panel on the right onto the canvas, set its value in <b>Properties</b>, then use <b>Connect</b> to draw an edge from a <b>parent to its child</b>. A child placed left of its parent is a left child. <b>Auto-layout</b> tidies up.</p>
+    <div id="editor"></div>
+    <div class="row" style="margin-top:12px"><button class="primary" id="check">Check</button></div><div id="fb"></div><div id="hints"></div>`;
+  const ed = mountDrawEditor($('#editor', el), store.get('ex.bst.drawing', null), s => store.set('ex.bst.drawing', s));
+  const expected = bstExpected(BST_INSERTS);
+  $('#hints', el).append(hintsBox(ID, [
+    {text: 'The <b>first</b> value you insert has a special role.'},
+    {text: `${BST_INSERTS[0]} is the root. Each new value starts at the root and goes <b>left if smaller, right if larger</b>, until it finds an empty spot.`, depth:'intuitive'},
+    {text: `${BST_INSERTS[0]} is the root. BST property: for every node x, all keys in x.left are &lt; x.key and all keys in x.right are &gt; x.key. Insertion follows one root-to-leaf path.`, depth:'formal'},
+    {text: '3 is the left child of 8, 10 is the right child of 8, and 1 is the left child of 3. Now place 6, 14 and 4 the same way.'},
+  ], {onSolution: () => { ed.loadSolution(BST_INSERTS); $('#fb', el).innerHTML = '<div class="fb info"><b>Solution drawn.</b> 8 is the root; 3 &lt; 8 goes left; 10 &gt; 8 goes right; 1 goes left of 3; 6 goes right of 3; 14 goes right of 10; 4 goes left of 6.</div>'; }}).el);
+  $('#check', el).onclick = () => {
+    const p = getP(ID); p.attempts++; saveP();
+    const res = checkBst(ed.getState(), expected, BST_INSERTS);
+    ed.mark(res.bad || [], res.ok ? 'all' : null);
+    if (res.ok){ markDone(ID); $('#fb', el).innerHTML = `<div class="fb ok">✅ Correct tree${hintUsage(ID)}.</div>`; }
+    else $('#fb', el).innerHTML = `<div class="fb err">❌ ${res.msg}${stuckNote(ID)}</div>`;
+  };
+}
+function checkBst(S, expected, vals){
+  const byId = Object.fromEntries(S.nodes.map(n => [n.id, n]));
+  const empty = S.nodes.filter(n => String(n.value).trim() === '' || isNaN(+n.value));
+  if (empty.length) return {msg: 'Some nodes have no number. Select them and set a value in Properties.', bad: empty.map(n => n.id)};
+  const seen = {};
+  for (const n of S.nodes){ if (seen[+n.value]) return {msg: `There are two nodes with value ${n.value}.`, bad: [n.id, seen[+n.value]]}; seen[+n.value] = n.id; }
+  const missing = vals.filter(v => !seen[v]);
+  if (missing.length) return {msg: `Missing node${missing.length > 1 ? 's' : ''}: ${missing.join(', ')}.`};
+  const extra = S.nodes.filter(n => !vals.includes(+n.value));
+  if (extra.length) return {msg: `Value ${extra[0].value} was never inserted.`, bad: extra.map(n => n.id)};
+  const parents = {};
+  for (const e of S.edges){ const c = byId[e.to]; (parents[c.id] = parents[c.id] || []).push(byId[e.from]); }
+  for (const v of vals){
+    const n = byId[seen[v]], ps = parents[n.id] || [], exp = expected[v];
+    if (ps.length > 1) return {msg: `Node ${v} has ${ps.length} parents. In a tree every node has at most one.`, bad: [n.id]};
+    if (!exp){ if (ps.length) return {msg: `${v} should be the root, so nothing should point to it. Check the edge direction (parent → child).`, bad: [n.id]}; continue; }
+    if (!ps.length) return {msg: `Node ${v} is not connected to a parent.`, bad: [n.id]};
+    const p = ps[0];
+    if (+p.value !== exp.p) return {msg: `${v} is connected to ${p.value}, but it should hang below ${exp.p}. Follow the path from the root again.`, bad: [n.id]};
+    const side = n.x < p.x ? 'left' : n.x > p.x ? 'right' : 'unclear';
+    if (side !== exp.side) return {msg: `${v} is correctly under ${exp.p}, but it should be its <b>${exp.side}</b> child. Move it to the ${exp.side} of ${exp.p}.`, bad: [n.id]};
+  }
+  return {ok: true};
+}
+function mountDrawEditor(host, initial, onChange){
+  let S = initial ? initial.S : {nodes: [], edges: []}, nextId = initial ? initial.nextId : 1;
+  let sel = null, tool = 'select', pending = null, drag = null, pan = null, marks = {}, allGood = false;
+  let vb = {x: 0, y: 0, w: 800, h: 440};
+  const undo = [], redo = [];
+  const snap = v => Math.round(v / 20) * 20;
+  const node = id => S.nodes.find(n => n.id === id);
+  const snapshot = () => JSON.stringify({S, nextId});
+  const restore = s => { const o = JSON.parse(s); S = o.S; nextId = o.nextId; sel = null; pending = null; };
+  const commit = () => { undo.push(snapshot()); if (undo.length > 100) undo.shift(); redo.length = 0; marks = {}; allGood = false; };
+  const changed = () => { onChange && onChange({S, nextId}); draw(); };
+  host.innerHTML = `<div class="cad">
+    <div>
+      <div class="cad-toolbar">
+        <div class="seg" id="tools">
+          <button data-t="select" title="Select / move (V)">↖ Select</button><button data-t="connect" title="Connect parent → child (C)">⟶ Connect</button>
+          <button data-t="delete" title="Delete (D)">✕ Delete</button><button data-t="pan" title="Pan (H)">✋ Pan</button>
+        </div>
+        <button id="undo" title="Undo (Ctrl+Z)">↶</button><button id="redo" title="Redo (Ctrl+Y)">↷</button>
+        <button id="zin" title="Zoom in">＋</button><button id="zout" title="Zoom out">－</button>
+        <button id="layout" title="Tidy the tree">Auto-layout</button><button id="clear">Clear</button>
+        <span class="small muted" id="toolhint"></span>
+      </div>
+      <svg id="cv" viewBox="0 0 800 440" tabindex="0" aria-label="Drawing canvas">
+        <defs>
+          <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1.2" class="grid-dot"/></pattern>
+          <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker>
+        </defs>
+        <rect x="-5000" y="-5000" width="10000" height="10000" fill="url(#grid)"/>
+        <g id="edges"></g><line id="ghost" class="ghost" style="display:none"/><g id="nodes"></g>
+      </svg>
+    </div>
+    <aside class="cad-panel">
+      <h4>Components</h4>
+      <div class="pal-item" draggable="true" data-kind="tree-node"><svg width="26" height="26"><circle cx="13" cy="13" r="10" fill="none" stroke="currentColor" stroke-width="2"/></svg>Tree node<small>drag</small></div>
+      <div class="pal-item info">⟶ Directed edge<small>Connect tool</small></div>
+      <div class="pal-item disabled" title="Not used in this exercise">◯ Graph node</div>
+      <div class="pal-item disabled" title="Not used in this exercise">▭▸ List node</div>
+      <div class="pal-item disabled" title="Not used in this exercise">▦ Array cell</div>
+      <div class="pal-item disabled" title="Not used in this exercise">— Undirected / weighted edge</div>
+      <button id="addnode" title="Keyboard: N">+ Add node</button>
+      <h4>Properties</h4>
+      <div id="props" class="props small muted"></div>
+      <div class="small muted" style="margin-top:auto">Keys: <span class="kbd">V</span> <span class="kbd">C</span> <span class="kbd">D</span> <span class="kbd">H</span> tools · <span class="kbd">N</span> add · <span class="kbd">Del</span> remove · <span class="kbd">Ctrl+Z</span>/<span class="kbd">Y</span> · arrows nudge · <span class="kbd">Esc</span></div>
+    </aside></div>`;
+  const svg = $('#cv', host), edgesG = $('#edges', host), nodesG = $('#nodes', host), ghost = $('#ghost', host), props = $('#props', host);
+  const TOOL_HINTS = {select: 'Drag nodes to move them. Click to select.', connect: p => p ? 'Now click the child node.' : 'Click the parent node, then the child.', delete: 'Click a node or edge to delete it.', pan: 'Drag the canvas to move around.'};
+  function pt(ev){ const p = svg.createSVGPoint(); p.x = ev.clientX; p.y = ev.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); }
+  function setVB(){ svg.setAttribute('viewBox', `${vb.x} ${vb.y} ${vb.w} ${vb.h}`); }
+  function drawCanvas(){
+    edgesG.innerHTML = S.edges.map(e => {
+      const a = node(e.from), b = node(e.to); if (!a || !b) return '';
+      const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, r = 20;
+      const x1 = a.x + dx / d * r, y1 = a.y + dy / d * r, x2 = b.x - dx / d * (r + 1), y2 = b.y - dy / d * (r + 1);
+      return `<g data-edge="${e.id}" class="edge${sel && sel.type === 'edge' && sel.id === e.id ? ' sel' : ''}"><line class="e-hit" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><line class="e-line" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" marker-end="url(#arrow)"/></g>`;
+    }).join('');
+    nodesG.innerHTML = S.nodes.map(n => `<g data-node="${n.id}" class="node${sel && sel.type === 'node' && sel.id === n.id ? ' sel' : ''}${pending === n.id ? ' pending' : ''}${marks[n.id] ? ' bad' : allGood ? ' good' : ''}" transform="translate(${n.x},${n.y})"><circle r="20"/><text dy="5" text-anchor="middle">${esc(n.value === '' ? '?' : n.value)}</text></g>`).join('');
+    $$('#tools button', host).forEach(b => b.classList.toggle('on', b.dataset.t === tool));
+    svg.setAttribute('class', 't-' + tool);
+    const th = TOOL_HINTS[tool]; $('#toolhint', host).textContent = typeof th === 'function' ? th(pending) : th;
+    $('#undo', host).disabled = !undo.length; $('#redo', host).disabled = !redo.length;
+  }
+  function drawProps(){
+    if (sel && sel.type === 'node' && node(sel.id)){
+      const n = node(sel.id), others = S.nodes.filter(o => o.id !== n.id);
+      props.innerHTML = `<label>Value<input id="pv" value="${esc(n.value)}" inputmode="numeric"></label>
+        <label>Add edge to child<select id="pchild"><option value="">Choose node…</option>${others.map(o => `<option value="${o.id}">${esc(o.value || '?')}</option>`).join('')}</select></label>
+        <button id="pdel">Delete node</button>`;
+      const pv = $('#pv', props); let before = null;
+      pv.onfocus = () => before = snapshot();
+      pv.oninput = () => { n.value = pv.value.trim(); drawCanvas(); };
+      pv.onchange = () => { if (before){ undo.push(before); redo.length = 0; before = null; } marks = {}; allGood = false; changed(); };
+      pv.onkeydown = e => { if (e.key === 'Enter') pv.blur(); };
+      $('#pchild', props).onchange = e => { if (e.target.value) addEdge(n.id, +e.target.value); };
+      $('#pdel', props).onclick = () => removeNode(n.id);
+    } else if (sel && sel.type === 'edge' && S.edges.some(x => x.id === sel.id)){
+      const e = S.edges.find(x => x.id === sel.id), a = node(e.from), b = node(e.to);
+      props.innerHTML = `<div style="color:var(--text)">Edge <b>${esc(a.value || '?')} → ${esc(b.value || '?')}</b><br><span class="muted">parent → child</span></div>
+        <div class="row" style="margin-top:6px"><button id="prev">⇄ Reverse</button><button id="pdel">Delete</button></div>`;
+      $('#prev', props).onclick = () => { commit(); [e.from, e.to] = [e.to, e.from]; changed(); };
+      $('#pdel', props).onclick = () => removeEdge(e.id);
+    } else props.innerHTML = 'Select a node or edge to edit it.';
+  }
+  function draw(){ drawCanvas(); drawProps(); }
+  function addNode(x, y){ commit(); const n = {id: nextId++, x: snap(x), y: snap(y), value: ''}; S.nodes.push(n); sel = {type: 'node', id: n.id}; tool = 'select'; changed(); const pv = $('#pv', props); if (pv) pv.focus(); }
+  function freeSpot(){ for (let y = 60; y < 420; y += 80) for (let x = 60; x < 780; x += 60) if (!S.nodes.some(n => Math.abs(n.x - x) < 40 && Math.abs(n.y - y) < 40)) return [x, y]; return [400, 220]; }
+  function addEdge(a, b){ if (a === b || S.edges.some(e => e.from === a && e.to === b)) return; commit(); S.edges.push({id: nextId++, from: a, to: b}); changed(); }
+  function removeNode(id){ commit(); S.nodes = S.nodes.filter(n => n.id !== id); S.edges = S.edges.filter(e => e.from !== id && e.to !== id); sel = null; changed(); }
+  function removeEdge(id){ commit(); S.edges = S.edges.filter(e => e.id !== id); sel = null; changed(); }
+  function autoLayout(record = true){
+    if (record) commit();
+    const kids = id => S.edges.filter(e => e.from === id).map(e => node(e.to)).filter(Boolean);
+    const hasParent = new Set(S.edges.map(e => e.to));
+    const roots = S.nodes.filter(n => !hasParent.has(n.id)).sort((a, b) => a.x - b.x);
+    let col = 0; const seen = new Set();
+    const place = (n, depth) => {
+      if (seen.has(n.id)) return; seen.add(n.id);
+      const ch = kids(n.id), left = ch.filter(c => c.x < n.x).sort((a, b) => a.x - b.x), right = ch.filter(c => c.x >= n.x).sort((a, b) => a.x - b.x);
+      left.forEach(c => place(c, depth + 1)); n.x = 60 + col * 60; n.y = 60 + depth * 80; col++; right.forEach(c => place(c, depth + 1));
+    };
+    roots.forEach(r => place(r, 0)); S.nodes.forEach(n => place(n, 0));
+    vb = {x: 0, y: 0, w: Math.max(800, col * 60 + 60), h: 440}; setVB();
+    changed();
+  }
+  $$('#tools button', host).forEach(b => b.onclick = () => { tool = b.dataset.t; pending = null; ghost.style.display = 'none'; draw(); });
+  $('#undo', host).onclick = () => { if (undo.length){ redo.push(snapshot()); restore(undo.pop()); changed(); } };
+  $('#redo', host).onclick = () => { if (redo.length){ undo.push(snapshot()); restore(redo.pop()); changed(); } };
+  const zoom = f => { const cx = vb.x + vb.w / 2, cy = vb.y + vb.h / 2; vb.w *= f; vb.h *= f; vb.x = cx - vb.w / 2; vb.y = cy - vb.h / 2; setVB(); };
+  $('#zin', host).onclick = () => zoom(0.8);
+  $('#zout', host).onclick = () => zoom(1.25);
+  svg.addEventListener('wheel', e => { e.preventDefault(); zoom(e.deltaY > 0 ? 1.1 : 0.9); }, {passive: false});
+  $('#layout', host).onclick = () => autoLayout();
+  $('#clear', host).onclick = () => { if (S.nodes.length && confirm('Clear the canvas?')){ commit(); S = {nodes: [], edges: []}; sel = null; changed(); } };
+  $('#addnode', host).onclick = () => addNode(...freeSpot());
+  $('[data-kind]', host).addEventListener('dragstart', e => e.dataTransfer.setData('text/plain', 'tree-node'));
+  svg.addEventListener('dragover', e => e.preventDefault());
+  svg.addEventListener('drop', e => { e.preventDefault(); const p = pt(e); addNode(p.x, p.y); });
+  svg.addEventListener('pointerdown', ev => {
+    const ng = ev.target.closest('[data-node]'), eg = ev.target.closest('[data-edge]'), p = pt(ev);
+    svg.focus({preventScroll: true});
+    if (tool === 'pan' || (!ng && !eg && tool === 'select' && ev.button === 1)){ pan = {sx: ev.clientX, sy: ev.clientY, x: vb.x, y: vb.y}; svg.setPointerCapture(ev.pointerId); return; }
+    if (tool === 'delete'){ if (ng) removeNode(+ng.dataset.node); else if (eg) removeEdge(+eg.dataset.edge); return; }
+    if (tool === 'connect'){
+      if (ng){ const id = +ng.dataset.node; if (pending == null) pending = id; else { if (pending !== id) addEdge(pending, id); pending = null; ghost.style.display = 'none'; } }
+      else { pending = null; ghost.style.display = 'none'; }
+      draw(); return;
+    }
+    if (ng){ const id = +ng.dataset.node, n = node(id); sel = {type: 'node', id}; drag = {n, ox: p.x - n.x, oy: p.y - n.y, moved: false, before: snapshot()}; svg.setPointerCapture(ev.pointerId); }
+    else if (eg) sel = {type: 'edge', id: +eg.dataset.edge};
+    else sel = null;
+    draw();
+  });
+  svg.addEventListener('pointermove', ev => {
+    if (drag){ const p = pt(ev), x = snap(p.x - drag.ox), y = snap(p.y - drag.oy); if (x !== drag.n.x || y !== drag.n.y){ drag.n.x = x; drag.n.y = y; drag.moved = true; drawCanvas(); } }
+    else if (pan){ const k = vb.w / svg.clientWidth; vb.x = pan.x - (ev.clientX - pan.sx) * k; vb.y = pan.y - (ev.clientY - pan.sy) * k; setVB(); }
+    else if (tool === 'connect' && pending != null){ const a = node(pending), p = pt(ev); ghost.style.display = ''; ghost.setAttribute('x1', a.x); ghost.setAttribute('y1', a.y); ghost.setAttribute('x2', p.x); ghost.setAttribute('y2', p.y); }
+  });
+  svg.addEventListener('pointerup', () => { if (drag && drag.moved){ undo.push(drag.before); redo.length = 0; marks = {}; allGood = false; changed(); } drag = null; pan = null; });
+  const onKey = e => {
+    if (!host.isConnected) return;
+    if (['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+    if (!host.contains(document.activeElement) && document.activeElement !== document.body) return;
+    const k = e.key.toLowerCase();
+    if ((e.ctrlKey || e.metaKey) && k === 'z' && !e.shiftKey){ e.preventDefault(); $('#undo', host).click(); }
+    else if ((e.ctrlKey || e.metaKey) && (k === 'y' || (k === 'z' && e.shiftKey))){ e.preventDefault(); $('#redo', host).click(); }
+    else if (e.ctrlKey || e.metaKey) return;
+    else if (k === 'delete' || k === 'backspace'){ if (sel){ e.preventDefault(); sel.type === 'node' ? removeNode(sel.id) : removeEdge(sel.id); } }
+    else if (k === 'escape'){ pending = null; sel = null; ghost.style.display = 'none'; tool = 'select'; draw(); }
+    else if (k === 'v' || k === 'c' || k === 'd' || k === 'h'){ tool = {v: 'select', c: 'connect', d: 'delete', h: 'pan'}[k]; pending = null; draw(); }
+    else if (k === 'n'){ e.preventDefault(); addNode(...freeSpot()); }
+    else if (k.startsWith('arrow') && sel && sel.type === 'node'){ e.preventDefault(); commit(); const n = node(sel.id); const d = {arrowleft: [-20, 0], arrowright: [20, 0], arrowup: [0, -20], arrowdown: [0, 20]}[k]; n.x += d[0]; n.y += d[1]; changed(); }
+  };
+  document.addEventListener('keydown', onKey);
+  onCleanup(() => document.removeEventListener('keydown', onKey));
+  draw();
+  return {
+    getState: () => S,
+    mark(ids, all){ marks = Object.fromEntries(ids.map(i => [i, true])); allGood = all === 'all'; drawCanvas(); },
+    loadSolution(vals){
+      commit();
+      const exp = bstExpected(vals), ids = {}, pos = {[vals[0]]: 400};
+      S = {nodes: [], edges: []};
+      vals.forEach(v => { if (exp[v]) pos[v] = pos[exp[v].p] + (exp[v].side === 'left' ? -1 : 1) * (200 / (1 + Object.keys(pos).length)); });
+      vals.forEach(v => { const n = {id: nextId++, x: pos[v], y: 60, value: String(v)}; ids[v] = n.id; S.nodes.push(n); });
+      vals.forEach(v => { if (exp[v]) S.edges.push({id: nextId++, from: ids[exp[v].p], to: ids[v]}); });
+      sel = null; autoLayout(false);
+    }
+  };
+}
+
+/* ============ Progress ============ */
+function viewProgress(app){
+  const built = TOPICS.filter(t => REQUIRED[t.slug]);
+  const allTopicEx = built.flatMap(t => REQUIRED[t.slug]);
+  const topicDone = allTopicEx.filter(id => peekP(id).done).length;
+  const topicsCompleted = built.filter(t => topicStatus(t.slug)[0] === 'done').length;
+  const solved = PROBLEMS.filter(p => peekP('cp-' + p.id).done).length;
+  const hints = Object.values(progress).reduce((s, p) => s + (p.hints || 0), 0);
+  const total = allTopicEx.length + PROBLEMS.length, done = topicDone + solved, pct = Math.round(done / total * 100);
+  const exState = id => { const p = peekP(id); return p.done ? `<span class="badge done">✓ Done</span>` : p.attempts || p.hints ? '<span class="badge prog">Attempted</span>' : '<span class="badge">Not started</span>'; };
+  const hintCell = id => { const n = peekP(id).hints; return n ? `${n} hint${n > 1 ? 's' : ''}` : '<span class="muted">—</span>'; };
+  app.innerHTML = `<h1>Progress</h1><p class="muted">Saved in this browser only. Export it to keep a backup or move it to another device.</p>
+    <div class="card" style="margin:16px 0"><div class="row"><b>Overall</b><span class="spacer"></span><span>${done} / ${total} exercises · <b>${pct}%</b></span></div>
+      <div class="pbar" style="margin-top:8px"><i style="width:${pct}%"></i></div></div>
+    <div class="stat-cards">
+      <div class="card"><b>${topicsCompleted} / ${built.length}</b><span class="muted small">topics completed</span></div>
+      <div class="card"><b>${topicDone} / ${allTopicEx.length}</b><span class="muted small">topic exercises done</span></div>
+      <div class="card"><b>${solved} / ${PROBLEMS.length}</b><span class="muted small">code exercises solved</span></div>
+      <div class="card"><b>${hints}</b><span class="muted small">hints used</span></div>
+    </div>
+    <h3 style="margin-top:28px">Topics</h3>
+    ${built.map(t => { const st = topicStatus(t.slug); return `<div class="card" style="margin-bottom:12px">
+      <div class="row"><a href="#/topic/${t.slug}/${t.built === 'partial' ? 'practice' : 'learn'}"><b>${t.name}</b></a><span class="badge ${st[0]}">${st[1]}</span></div>
+      <table class="list" style="margin-top:8px">${TOPIC_EXERCISES[t.slug].map(([id, title]) => `<tr><td><a href="#/topic/${t.slug}/practice?ex=${id}">${title}</a>${REQUIRED[t.slug].includes(id) ? '' : ' <span class="badge">optional</span>'}</td><td style="width:140px">${exState(id)}</td><td style="width:100px" class="small">${hintCell(id)}</td></tr>`).join('')}</table></div>`; }).join('')}
+    <p class="small muted">${TOPICS.length - built.length} more topics will appear here in the full version.</p>
+    <h3 style="margin-top:28px">Code exercises</h3>
+    <div class="card" style="padding:0"><table class="list"><tr><th>Problem</th><th>Difficulty</th><th>Status</th><th>Hints</th></tr>
+      ${PROBLEMS.map(p => `<tr><td><a href="#/code/${p.id}">${p.num}. ${p.title}</a></td><td class="diff-${p.diff}">${p.diff}</td><td>${exState('cp-' + p.id)}</td><td class="small">${hintCell('cp-' + p.id)}</td></tr>`).join('')}</table></div>
+    <h3 style="margin-top:28px">Your data</h3>
+    <div class="card"><div class="row">
+      <button id="exp">⬇ Export progress</button>
+      <label class="row" style="cursor:pointer"><span class="small" style="border:1px solid var(--border);border-radius:8px;padding:6px 12px">⬆ Import progress</span><input type="file" id="imp" accept="application/json" hidden></label>
+      <span class="spacer"></span><button class="danger" id="reset">Reset all progress</button></div>
+      <p class="small muted" style="margin:8px 0 0">Reset deletes progress, hint usage and saved answers and code on this device. Theme and language preferences are kept.</p></div>`;
+  $('#exp').onclick = () => {
+    const data = Object.fromEntries(Object.keys(localStorage).filter(k => k.startsWith('algolab.')).map(k => [k, localStorage.getItem(k)]));
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify({app: APP_NAME, version: 1, exported: new Date().toISOString(), data}, null, 2)], {type: 'application/json'}));
+    a.download = 'algolab-progress.json'; a.click();
+  };
+  $('#imp').onchange = async e => {
+    const file = e.target.files[0]; if (!file) return;
+    try {
+      const obj = JSON.parse(await file.text());
+      if (!obj.data) throw new Error('bad file');
+      if (!confirm('Replace your current progress with the imported file?')) return;
+      Object.entries(obj.data).forEach(([k, v]) => { if (k.startsWith('algolab.')) localStorage.setItem(k, v); });
+      progress = store.get('progress', {}); render();
+    } catch { alert('That file could not be read as AlgoLab progress.'); }
+  };
+  $('#reset').onclick = () => {
+    if (!confirm('Reset all progress, hints and saved answers? This cannot be undone.')) return;
+    Object.keys(localStorage).filter(k => k.startsWith('algolab.') && !['algolab.depth', 'algolab.theme', 'algolab.lang'].includes(k)).forEach(k => localStorage.removeItem(k));
+    progress = {}; render();
+  };
+}
+
+/* ============ Search (top right) ============ */
+(() => {
+  const box = $('#search'), q = $('#q'), res = $('#results');
+  let active = 0, items = [];
+  const open = () => { box.classList.add('open'); q.focus(); update(); };
+  const close = () => { box.classList.remove('open'); q.value = ''; res.classList.remove('has'); };
+  $('#searchBtn').onclick = () => box.classList.contains('open') && !q.value ? close() : open();
+  function update(){
+    const s = q.value.trim().toLowerCase();
+    if (!s){ res.classList.remove('has'); res.innerHTML = ''; items = []; return; }
+    const t = TOPICS.filter(x => (x.name + ' ' + x.cat).toLowerCase().includes(s));
+    const p = PROBLEMS.filter(x => (x.title + ' ' + x.tagNames.join(' ') + ' ' + x.diff).toLowerCase().includes(s));
+    items = [...t.filter(x => x.built).map(x => `#/topic/${x.slug}/${x.built === 'partial' ? 'practice' : 'learn'}`), ...p.map(x => `#/code/${x.id}`)];
+    active = 0;
+    res.innerHTML = (t.length ? `<div class="grp">Topics</div>` + t.map(x => x.built ? `<a href="#/topic/${x.slug}/${x.built === 'partial' ? 'practice' : 'learn'}" data-i>📘 ${x.name}<span class="spacer"></span><span class="small muted">${x.cat}</span></a>` : `<a class="off">📘 ${x.name}<span class="spacer"></span><span class="badge">not in prototype</span></a>`).join('') : '')
+      + (p.length ? `<div class="grp">Code Exercises</div>` + p.map(x => `<a href="#/code/${x.id}" data-i>💻 ${x.title}<span class="spacer"></span><span class="diff-${x.diff} small">${x.diff}</span></a>`).join('') : '')
+      || '<div class="small muted" style="padding:8px">No results.</div>';
+    res.classList.add('has'); mark();
+  }
+  const mark = () => $$('[data-i]', res).forEach((a, i) => a.classList.toggle('act', i === active));
+  q.addEventListener('input', update);
+  q.addEventListener('keydown', e => {
+    if (e.key === 'Escape') close();
+    else if (e.key === 'ArrowDown'){ e.preventDefault(); active = Math.min(items.length - 1, active + 1); mark(); }
+    else if (e.key === 'ArrowUp'){ e.preventDefault(); active = Math.max(0, active - 1); mark(); }
+    else if (e.key === 'Enter' && items[active]){ location.hash = items[active]; close(); }
+  });
+  res.addEventListener('click', e => { if (e.target.closest('[data-i]')) close(); });
+  document.addEventListener('pointerdown', e => { if (!box.contains(e.target) && box.classList.contains('open')) close(); });
+  document.addEventListener('keydown', e => { if (e.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)){ e.preventDefault(); open(); } });
+})();
+
+/* ============ Header ============ */
+function applyTheme(){ document.documentElement.dataset.theme = state.theme; $('#themeBtn').textContent = state.theme === 'dark' ? '☀️' : '🌙'; }
+$('#brand').innerHTML = `${APP_NAME.slice(0, 4)}<span>${APP_NAME.slice(4)}</span>`;
+document.title = `${APP_NAME} — Prototype`;
+$('#themeBtn').onclick = () => { state.theme = state.theme === 'dark' ? 'light' : 'dark'; store.set('theme', state.theme); applyTheme(); };
+$('#burger').onclick = () => $('#nav').classList.toggle('open');
+applyTheme();
+render();
+</script>
+</body>
+</html>
